@@ -32,16 +32,24 @@
 
       <nav class="mode-tabs" aria-label="Game Modes">
         <button class="mode-tab active" data-view="map">🗺️ Adventure</button>
-        <button class="mode-tab" data-view="balloon">🎈 Balloon Pop</button>
+        <button class="mode-tab" data-view="race">🏁 Unicorn Dash</button>
+        <button class="mode-tab" data-view="balloon">🎈 Balloons</button>
         <button class="mode-tab" data-view="studio">🌈 Free Play</button>
-        <button class="mode-tab" data-view="stickers">✨ Stickers</button>
+        <button class="mode-tab" data-view="rewards">👑 Boutique</button>
       </nav>
 
       <div class="top-controls">
+        <div class="gem-pill" id="gem-pill" title="Magic Gems — Spend in the Boutique!">
+          <span>💎</span>
+          <span id="total-gems">0</span>
+        </div>
         <div class="star-pill" title="Total Stars Earned">
           <span>⭐</span>
           <span id="total-stars">0</span>
         </div>
+        <button id="btn-challenge" class="icon-pill challenge-toggle" title="Challenge Mode: Keys hide glow for 2x Gems!">
+          🧠 <span id="challenge-label">Guided</span>
+        </button>
         <button id="btn-case" class="icon-pill" title="Switch ABC / abc">ABC</button>
         <button id="btn-hands" class="icon-pill active" title="Show or Hide Finger Guide">🖐️</button>
         <button id="btn-voice" class="icon-pill active" title="Voice Helper On/Off">🗣️</button>
@@ -53,49 +61,85 @@
     <main id="view-map" class="view active">
       <section class="hero-card">
         <div class="hero-companion">
-          <button id="hero-pet-btn" class="pet-avatar-big" title="Click to choose your buddy!">🦄</button>
-          <div class="pet-picker" id="pet-picker" role="group" aria-label="Choose your buddy">
-            <button class="pet-choice active" data-pet="🦄" data-name="Sparkle">🦄</button>
-            <button class="pet-choice" data-pet="🐰" data-name="Mochi">🐰</button>
-            <button class="pet-choice" data-pet="🐱" data-name="Luna">🐱</button>
-            <button class="pet-choice" data-pet="🦋" data-name="Pip">🦋</button>
-            <button class="pet-choice" data-pet="🐼" data-name="Boba">🐼</button>
-          </div>
+          <button id="hero-pet-btn" class="pet-avatar-big dressed-pet" title="Click to dress up your buddy in the Boutique!"></button>
+          <div class="pet-picker" id="pet-picker" role="group" aria-label="Choose your buddy"></div>
         </div>
         <div class="hero-copy">
-          <h1>Hi there! Let's learn the keyboard!</h1>
-          <p id="hero-subtitle">Pick a level below and follow the glowing keys with <strong id="pet-name-label">Sparkle</strong>!</p>
+          <div class="rank-row">
+            <span id="rank-badge" class="rank-badge">🌱 Tiny Sparkle</span>
+            <div class="xp-bar-wrap">
+              <div class="xp-track"><div id="xp-fill" class="xp-fill" style="width: 10%"></div></div>
+              <span id="xp-label" class="xp-label">0 / 60 XP</span>
+            </div>
+          </div>
+          <h1>Hi there! Ready for a Keyboard Adventure?</h1>
+          <p id="hero-subtitle">Beat Boss Battles, race in Unicorn Dash, and earn <strong>💎 Magic Gems</strong> to dress up <strong id="pet-name-label">Sparkle</strong>!</p>
           <div class="hero-actions">
             <button id="btn-play-next" class="primary-btn">▶ Play Next Level</button>
-            <button id="btn-open-balloon" class="secondary-btn">🎈 Pop Balloons!</button>
+            <button id="btn-open-race" class="secondary-btn">🏁 Race Unicorn Dash!</button>
+            <button id="btn-open-boutique" class="secondary-btn">👑 Dress Up Buddy</button>
           </div>
         </div>
+      </section>
+
+      <!-- Magic Quests Strip -->
+      <section class="quests-card" id="quests-card">
+        <div class="quests-head">
+          <div>
+            <h3>🎯 Magic Quests</h3>
+            <p>Complete mini-challenges to claim bonus 💎 Gems &amp; surprise Treasure Chests!</p>
+          </div>
+          <button id="btn-open-chest" class="chest-btn hidden">🎁 Open Mystery Chest (<span id="chest-count">0</span>)</button>
+        </div>
+        <div id="quests-grid" class="quests-grid"></div>
       </section>
 
       <div id="worlds-container" class="worlds-container"></div>
     </main>
 
-    <!-- VIEW 2: TYPING LESSON PLAY -->
+    <!-- VIEW 2: TYPING LESSON / MYSTERY / BOSS PLAY -->
     <main id="view-play" class="view">
       <div class="play-header">
         <button id="btn-back-map" class="back-btn">← Map</button>
         <div class="level-title-wrap">
-          <span id="play-world-badge" class="world-badge">World 1</span>
-          <h2 id="play-level-title">Meet F &amp; J</h2>
+          <span id="play-world-badge" class="world-badge">Level 1</span>
+          <h2 id="play-level-title">F &amp; J Magic Twins</h2>
+          <span id="play-mode-pill" class="mode-pill hidden">🧠 2x Gems!</span>
         </div>
         <div class="play-progress-wrap">
           <div class="progress-track">
             <div id="play-progress-fill" class="progress-fill" style="width: 0%"></div>
           </div>
-          <span id="play-progress-text" class="progress-text">0 / 12</span>
+          <span id="play-progress-text" class="progress-text">0 / 8</span>
         </div>
       </div>
 
+      <!-- Boss Battle Strip (only visible on Boss levels) -->
+      <section id="boss-banner" class="boss-banner hidden">
+        <div class="boss-left">
+          <div id="boss-avatar" class="boss-avatar">🐉</div>
+          <div>
+            <div id="boss-name" class="boss-name">Sleepy Dragon</div>
+            <div id="boss-action" class="boss-action">Wake up the Sleepy Dragon!</div>
+          </div>
+        </div>
+        <div class="boss-right">
+          <div class="boss-meter-wrap">
+            <span class="boss-meter-label">Magic Power</span>
+            <div class="boss-meter-track">
+              <div id="boss-meter-fill" class="boss-meter-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="boss-timer-pill" id="boss-timer-pill">⏱️ <span id="boss-timer">55</span>s</div>
+        </div>
+      </section>
+
       <section class="stage-card">
         <div class="companion-strip">
-          <div id="play-pet" class="play-pet">🦄</div>
+          <div id="play-pet" class="play-pet dressed-pet"></div>
           <div id="pet-bubble" class="pet-bubble">Press the glowing key on your keyboard!</div>
           <div class="streak-pill" id="streak-pill">🔥 <span id="streak-count">0</span></div>
+          <div class="session-gems-pill" id="session-gems-pill">+<span id="session-gems">0</span> 💎</div>
         </div>
 
         <div id="word-illustration" class="word-illustration hidden" aria-hidden="true"></div>
@@ -114,34 +158,93 @@
       </section>
     </main>
 
-    <!-- VIEW 3: BALLOON POP ARCADE -->
+    <!-- VIEW 3: UNICORN DASH RACING -->
+    <main id="view-race" class="view">
+      <div class="arcade-header">
+        <div class="arcade-title">
+          <h2>🏁 Unicorn Dash — Rainbow Typing Race!</h2>
+          <p>Type words fast to give your buddy a Rainbow Turbo Boost and beat the rival to the finish line!</p>
+        </div>
+        <div class="arcade-controls">
+          <div class="pill-group" role="group" aria-label="Word Theme">
+            <button class="mini-pill active" data-rdeck="animals">🐾 Animals</button>
+            <button class="mini-pill" data-rdeck="magic">🦄 Magic</button>
+            <button class="mini-pill" data-rdeck="treats">🧁 Treats</button>
+            <button class="mini-pill" data-rdeck="mix">🌈 Mix</button>
+          </div>
+          <div class="pill-group" role="group" aria-label="Rival Speed">
+            <button class="mini-pill active" data-rspeed="easy">🐢 Chill</button>
+            <button class="mini-pill" data-rspeed="normal">🐰 Fast</button>
+            <button class="mini-pill" data-rspeed="turbo">🚀 Turbo</button>
+          </div>
+          <button id="btn-race-start" class="primary-btn small-btn">🏁 Start Race!</button>
+        </div>
+      </div>
+
+      <section class="race-track-card">
+        <div class="race-lane player-lane">
+          <span class="lane-tag">YOU</span>
+          <div class="lane-road">
+            <div class="lane-trail" id="race-player-trail" style="width: 0%"></div>
+            <div class="racer-token dressed-pet" id="race-player-token" style="left: 2%"></div>
+          </div>
+          <span class="finish-flag">🏁</span>
+        </div>
+
+        <div class="race-lane rival-lane">
+          <span class="lane-tag" id="rival-name-tag">RIVAL</span>
+          <div class="lane-road">
+            <div class="lane-trail rival-trail" id="race-rival-trail" style="width: 0%"></div>
+            <div class="racer-token" id="race-rival-token" style="left: 2%">🦊</div>
+          </div>
+          <span class="finish-flag">🏁</span>
+        </div>
+
+        <div id="race-status-banner" class="race-status-banner">
+          Pick a word theme and speed, then click <strong>Start Race!</strong> 🏁
+        </div>
+
+        <div class="race-word-stage">
+          <div id="race-word-emoji" class="race-word-emoji">🦄</div>
+          <div id="race-prompt-display" class="prompt-display"></div>
+        </div>
+      </section>
+
+      <div id="race-keyboard-mini" class="keyboard-container compact-kb"></div>
+    </main>
+
+    <!-- VIEW 4: BALLOON POP ARCADE (UPGRADED!) -->
     <main id="view-balloon" class="view">
       <div class="arcade-header">
         <div class="arcade-title">
           <h2>🎈 Magic Balloon Pop!</h2>
-          <p>Type the letter on any balloon to POP it before it floats away!</p>
+          <p>Pop letter or word balloons! Catch ⭐ Golden Balloons for 5x Gems and build a Rainbow Fever combo!</p>
         </div>
         <div class="arcade-controls">
           <div class="pill-group" role="group" aria-label="Balloon letters">
             <button class="mini-pill active" data-bset="home">Home Row</button>
             <button class="mini-pill" data-bset="all">A–Z</button>
+            <button class="mini-pill" data-bset="words">✨ Words!</button>
             <button class="mini-pill" data-bset="numbers">1–9</button>
           </div>
           <div class="pill-group" role="group" aria-label="Balloon speed">
             <button class="mini-pill active" data-bspeed="slow">🐢 Gentle</button>
             <button class="mini-pill" data-bspeed="medium">🐰 Bouncy</button>
+            <button class="mini-pill" data-bspeed="turbo">🚀 Speedy</button>
           </div>
           <div class="score-pill">🎈 <span id="balloon-score">0</span></div>
+          <div class="combo-pill" id="balloon-combo-pill">🌈 x<span id="balloon-combo">0</span></div>
           <button id="btn-balloon-toggle" class="primary-btn small-btn">▶ Start!</button>
         </div>
       </div>
 
       <div id="balloon-sky" class="balloon-sky">
+        <div id="balloon-fever-banner" class="fever-banner hidden">🌈 RAINBOW FEVER! 2x GEMS! ✨</div>
         <div id="balloon-start-overlay" class="balloon-overlay">
           <div class="overlay-card">
-            <div class="big-emoji">🎈✨🦄</div>
-            <h3>Ready to Pop Balloons?</h3>
-            <p>Watch the balloons float up and press their matching letter on your keyboard!</p>
+            <div class="big-emoji">🎈⭐🦄</div>
+            <h3>Ready to Pop Magic Balloons?</h3>
+            <p>Try <strong>✨ Words!</strong> mode for extra challenge, or catch glowing <strong>⭐ Golden Balloons</strong> for slow-motion &amp; bonus gems!</p>
             <button id="btn-balloon-start-big" class="primary-btn">🎈 Let's Play!</button>
           </div>
         </div>
@@ -150,7 +253,7 @@
       <div id="balloon-keyboard-mini" class="keyboard-container compact-kb"></div>
     </main>
 
-    <!-- VIEW 4: FREE PLAY STUDIO -->
+    <!-- VIEW 5: FREE PLAY STUDIO -->
     <main id="view-studio" class="view">
       <div class="studio-header">
         <div>
@@ -178,42 +281,79 @@
       </section>
     </main>
 
-    <!-- VIEW 5: STICKER BOOK -->
-    <main id="view-stickers" class="view">
-      <div class="stickers-header">
-        <h2>✨ My Magic Sticker Book</h2>
-        <p>Finish levels and earn stars to unlock all 16 magical stickers!</p>
-        <div class="sticker-count-badge" id="sticker-count-badge">0 / 16 Unlocked</div>
+    <!-- VIEW 6: BOUTIQUE, DRESS-UP & STICKER BOOK -->
+    <main id="view-rewards" class="view">
+      <div class="boutique-hero">
+        <div class="boutique-preview-box">
+          <div id="boutique-pet-preview" class="pet-avatar-xl dressed-pet"></div>
+          <div id="boutique-pet-title" class="boutique-pet-title">Sparkle</div>
+          <div id="boutique-rank-label" class="boutique-rank-label">🌱 Tiny Sparkle</div>
+        </div>
+        <div class="boutique-info">
+          <h2>👑 Magic Dress-Up Boutique &amp; Sticker Book</h2>
+          <p>Spend your <strong>💎 Magic Gems</strong> to buy crowns, fairy wands, sparkle auras, and new buddies — they appear with you everywhere in the game!</p>
+          <div class="boutique-bar">
+            <div class="gem-pill big-gem-pill">💎 <span id="boutique-gems">0</span> Gems</div>
+            <button id="btn-buy-chest" class="chest-btn">🎁 Mystery Chest (35 💎)</button>
+            <button id="btn-free-chest" class="chest-btn hidden">🎁 Open Earned Chest (<span id="boutique-chest-count">0</span>)</button>
+          </div>
+          <div class="subtab-row" role="tablist">
+            <button class="subtab-btn active" data-rtab="hat">👑 Hats</button>
+            <button class="subtab-btn" data-rtab="gear">🪄 Magic Gear</button>
+            <button class="subtab-btn" data-rtab="aura">✨ Auras</button>
+            <button class="subtab-btn" data-rtab="pet">🐲 New Buddies</button>
+            <button class="subtab-btn" data-rtab="stickers">📖 Stickers (<span id="sticker-tab-count">0/16</span>)</button>
+          </div>
+        </div>
       </div>
-      <div id="stickers-grid" class="stickers-grid"></div>
+
+      <div id="shop-grid" class="shop-grid"></div>
+      <div id="stickers-grid" class="stickers-grid hidden"></div>
     </main>
   </div>
 
-  <!-- Level Complete Celebration Modal -->
+  <!-- Level / Race Complete Celebration Modal -->
   <div id="celebration-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cel-title">
     <div class="modal-card">
-      <div id="cel-pet" class="cel-pet">🦄</div>
+      <div id="cel-pet" class="cel-pet dressed-pet"></div>
       <h2 id="cel-title">Hooray! Level Complete!</h2>
       <div id="cel-stars" class="cel-stars">⭐⭐⭐</div>
       <p id="cel-message" class="cel-message">You typed like a superstar!</p>
+      <div id="cel-gem-reward" class="cel-gem-reward">+20 💎 Magic Gems!</div>
       <div id="cel-sticker-unlock" class="cel-sticker-unlock hidden">
-        <span class="unlock-badge">NEW STICKER!</span>
+        <span class="unlock-badge">NEW REWARD!</span>
         <div id="cel-sticker-icon" class="unlock-icon">🌈</div>
         <div id="cel-sticker-name" class="unlock-name">Rainbow Magic</div>
       </div>
       <div class="cel-stats">
         <div class="stat-box">
-          <span class="stat-label">Accuracy</span>
+          <span class="stat-label" id="cel-stat1-label">Accuracy</span>
           <strong id="cel-accuracy">100%</strong>
         </div>
         <div class="stat-box">
-          <span class="stat-label">Best Streak</span>
+          <span class="stat-label" id="cel-stat2-label">Best Streak</span>
           <strong id="cel-streak">12</strong>
         </div>
       </div>
       <div class="modal-actions">
         <button id="btn-cel-replay" class="secondary-btn">🔁 Play Again</button>
         <button id="btn-cel-next" class="primary-btn">Next Level ➡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Mystery Treasure Chest Modal -->
+  <div id="chest-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="chest-title">
+    <div class="modal-card chest-modal-card">
+      <h2 id="chest-title">🎁 Mystery Treasure Chest!</h2>
+      <p id="chest-prompt">Tap the glowing treasure chest 3 times to crack it open!</p>
+      <button id="chest-tap-btn" class="chest-tap-btn" type="button">🎁</button>
+      <div id="chest-taps-dots" class="chest-taps-dots">✨ ✨ ✨</div>
+      <div id="chest-prize-box" class="chest-prize-box hidden">
+        <div id="chest-prize-icon" class="unlock-icon">👑</div>
+        <div id="chest-prize-name" class="unlock-name">Princess Crown Unlocked!</div>
+        <p id="chest-prize-desc" class="cel-message">Check the Boutique to wear your new prize!</p>
+        <button id="btn-chest-close" class="primary-btn">Yay! Awesome! ✨</button>
       </div>
     </div>
   </div>
