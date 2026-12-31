@@ -1767,36 +1767,47 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
   inset: 0;
   background: rgba(60, 42, 77, 0.45);
   backdrop-filter: blur(5px);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
   z-index: 1000;
-  padding: 18px;
+  padding: 12px;
 }
 
 .modal-card {
   background: #fff;
   border: 4px solid #ffd2ea;
-  border-radius: 30px;
-  padding: 26px 28px;
-  max-width: 450px;
+  border-radius: 26px;
+  padding: 18px 22px;
+  max-width: 480px;
   width: 100%;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  margin: auto;
   text-align: center;
   box-shadow: 0 22px 50px rgba(60, 42, 77, 0.25);
   animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.cel-pet {
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-  background: #fff0f8;
-  border: 4px solid #ffd5ec;
-  font-size: 3.2rem;
-  margin: 0 auto 8px;
+.modal-card h2 {
+  font-size: 1.38rem;
+  line-height: 1.2;
 }
 
-.cel-stars { font-size: 2.4rem; margin: 6px 0; letter-spacing: 6px; }
-.cel-message { color: var(--ink-soft); font-size: 1.04rem; margin-bottom: 10px; }
+.cel-pet {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #fff0f8;
+  border: 3px solid #ffd5ec;
+  font-size: 2.45rem;
+  margin: 0 auto 6px;
+}
+
+.cel-stars { font-size: 1.9rem; margin: 4px 0; letter-spacing: 5px; line-height: 1.1; }
+.cel-message { color: var(--ink-soft); font-size: 0.96rem; margin-bottom: 8px; }
 
 .cel-gem-reward {
   display: inline-block;
@@ -1804,18 +1815,30 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
   border: 2px solid #9fd2ff;
   color: #245ab5;
   font-family: "Fredoka", sans-serif;
-  font-size: 1.15rem;
-  padding: 6px 18px;
+  font-size: 1.04rem;
+  padding: 5px 15px;
   border-radius: 999px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .cel-sticker-unlock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   background: #fff7e6;
   border: 2.5px dashed #ffc94d;
-  border-radius: 20px;
-  padding: 12px;
-  margin-bottom: 14px;
+  border-radius: 18px;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.unlock-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 
 .unlock-badge {
@@ -1823,52 +1846,57 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
   background: #ffb830;
   color: #fff;
   font-family: "Fredoka", sans-serif;
-  font-size: 0.8rem;
-  padding: 2px 10px;
+  font-size: 0.74rem;
+  padding: 1px 9px;
   border-radius: 999px;
-  margin-bottom: 4px;
 }
 
-.unlock-icon { font-size: 2.6rem; }
-.unlock-name { font-family: "Fredoka", sans-serif; font-size: 1.12rem; }
+.unlock-icon { font-size: 2.2rem; line-height: 1; }
+.unlock-name { font-family: "Fredoka", sans-serif; font-size: 1.05rem; }
 
 .cel-stats {
   display: flex;
   justify-content: center;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .stat-box {
   flex: 1;
   background: #f8f3ff;
-  border-radius: 16px;
-  padding: 10px;
+  border-radius: 14px;
+  padding: 8px 10px;
 }
 
-.stat-label { display: block; font-size: 0.85rem; color: var(--ink-soft); }
-.stat-box strong { font-family: "Fredoka", sans-serif; font-size: 1.32rem; color: var(--purple-dark); }
+.stat-label { display: block; font-size: 0.82rem; color: var(--ink-soft); }
+.stat-box strong { font-family: "Fredoka", sans-serif; font-size: 1.2rem; color: var(--purple-dark); }
 
 .modal-actions {
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
+}
+
+.modal-actions .primary-btn,
+.modal-actions .secondary-btn {
+  padding: 10px 18px;
+  font-size: 0.98rem;
 }
 
 /* CHEST MODAL */
 .chest-tap-btn {
-  width: 132px;
-  height: 132px;
-  border-radius: 32px;
+  width: 104px;
+  height: 104px;
+  border-radius: 26px;
   border: 4px solid #ffd266;
   background: radial-gradient(circle at 30% 30%, #fffbe0, #ffe0a3);
-  font-size: 4.5rem;
+  font-size: 3.6rem;
   cursor: pointer;
-  margin: 14px auto 10px;
+  margin: 12px auto 8px;
   display: grid;
   place-items: center;
-  box-shadow: 0 12px 28px rgba(255, 168, 48, 0.35);
+  box-shadow: 0 10px 24px rgba(255, 168, 48, 0.35);
   transition: transform 0.14s ease;
 }
 
@@ -1876,17 +1904,40 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
 .chest-tap-btn.shake { animation: petWiggle 0.32s ease; }
 
 .chest-taps-dots {
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   letter-spacing: 6px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .chest-prize-box {
   background: #fff9e8;
   border: 2.5px dashed #ffc94d;
-  border-radius: 22px;
-  padding: 16px;
+  border-radius: 20px;
+  padding: 14px;
   margin-top: 10px;
+}
+
+.chest-prize-box .unlock-icon {
+  font-size: 2.8rem;
+  margin-bottom: 4px;
+}
+
+@media (max-height: 680px) {
+  .modal-card {
+    padding: 14px 18px;
+  }
+  .cel-pet {
+    width: 56px;
+    height: 56px;
+    font-size: 2rem;
+    margin-bottom: 4px;
+  }
+  .cel-stars { font-size: 1.55rem; margin: 2px 0; }
+  .cel-message { font-size: 0.9rem; margin-bottom: 6px; }
+  .cel-gem-reward { font-size: 0.95rem; padding: 4px 12px; margin-bottom: 8px; }
+  .cel-sticker-unlock { padding: 6px 12px; margin-bottom: 8px; }
+  .cel-stats { margin-bottom: 10px; }
+  .stat-box { padding: 6px 8px; }
 }
 
 /* Responsive adjustments */

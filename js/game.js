@@ -1609,7 +1609,7 @@
 
     // Open chest!
     chestOpened = true;
-    els.chestTapBtn.textContent = "🎉";
+    els.chestTapBtn.classList.add("hidden");
     els.chestTapsDots.classList.add("hidden");
     els.chestPrompt.textContent = "WOOHOO! Look what was inside!";
 
