@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Quest — English Vocabulary Adventure (K–Grade 2)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="cloud c1">☁️</span>
+    <span class="cloud c2">☁️</span>
+    <span class="twinkle t1">✦</span>
+    <span class="twinkle t2">✧</span>
+    <span class="twinkle t3">✦</span>
+  </div>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <button id="btn-home" class="brand-btn" title="Word Quest Home">
+          <span>📚</span>
+          <span class="brand-text">Word Quest</span>
+        </button>
+        <a href="../" class="app-switch-btn" title="Switch to Magic Keys Typing Game">⌨️ Typing Game</a>
+      </div>
+
+      <nav class="mode-tabs" aria-label="Word Quest Modes">
+        <button class="mode-tab active" data-view="map">🗺️ Worlds</button>
+        <button class="mode-tab" data-view="memory">🃏 Memory Flip</button>
+        <button class="mode-tab" data-view="blitz">⚡ Word Blitz</button>
+        <button class="mode-tab" data-view="album">📖 Dictionary</button>
+        <button class="mode-tab" data-view="boutique">👑 Boutique</button>
+      </nav>
+
+      <div class="top-controls">
+        <div class="gem-pill" id="gem-pill" title="Magic Gems">💎 <span id="total-gems">0</span></div>
+        <div class="star-pill" title="Words Mastered">📖 <span id="mastered-count">0</span>/150</div>
+        <button id="btn-diff" class="icon-pill diff-btn" title="Cycle Difficulty: Explorer (1x) → Scholar (2x) → Grade 2 Pro (3x)">
+          <span id="diff-icon">🌱</span> <span id="diff-label">Explorer</span>
+        </button>
+        <button id="btn-voice" class="icon-pill active" title="Voice Pronunciation On/Off">🗣️</button>
+        <button id="btn-sound" class="icon-pill active" title="Sound Effects On/Off">🔊</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: WORLDS MAP -->
+    <main id="view-map" class="view active">
+      <section class="hero-card">
+        <div class="hero-companion">
+          <button id="hero-pet-btn" class="pet-avatar-big dressed-pet" title="Dress up your buddy!"></button>
+          <div id="pet-picker" class="pet-picker" role="group" aria-label="Choose buddy"></div>
+        </div>
+        <div class="hero-copy">
+          <div class="rank-row">
+            <span id="rank-badge" class="rank-badge">🌱 Word Sprout</span>
+            <div class="xp-bar-wrap">
+              <div class="xp-track"><div id="xp-fill" class="xp-fill" style="width: 8%"></div></div>
+              <span id="xp-label" class="xp-label">0 / 70 XP</span>
+            </div>
+          </div>
+          <h1>Let's Discover 150 Awesome English Words!</h1>
+          <p>Listen, solve story blanks, unscramble letters, flip memory cards, and beat Boss Quizzes from <strong>Kindergarten to Grade 2</strong> with <strong id="pet-name-label">Sparkle</strong>!</p>
+          <div class="hero-actions">
+            <button id="btn-play-next" class="primary-btn">▶ Play Next Adventure</button>
+            <button id="btn-open-blitz" class="secondary-btn">⚡ Word Blitz</button>
+            <button id="btn-open-memory" class="secondary-btn">🃏 Memory Flip</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Magic Quests -->
+      <section class="quests-card">
+        <div class="quests-head">
+          <div>
+            <h3>🎯 Daily Word Quests</h3>
+            <p>Finish mini-goals to earn 💎 Magic Gems &amp; free 🎁 Mystery Treasure Chests!</p>
+          </div>
+          <button id="btn-open-chest" class="chest-btn hidden">🎁 Open Chest (<span id="chest-count">0</span>)</button>
+        </div>
+        <div id="quests-grid" class="quests-grid"></div>
+      </section>
+
+      <!-- 10 Grade-Ordered Vocabulary Worlds -->
+      <div id="worlds-grid" class="worlds-grid"></div>
+    </main>
+
+    <!-- VIEW 2: WORLD ADVENTURE / BOSS QUIZ PLAY -->
+    <main id="view-play" class="view">
+      <div class="play-header">
+        <button id="btn-back-map" class="back-btn">← Worlds</button>
+        <div class="level-title-wrap">
+          <span id="play-world-badge" class="world-badge">World 1</span>
+          <h2 id="play-world-title">Animal Kingdom</h2>
+          <span id="play-mode-pill" class="mode-pill hidden">🔥 3x Gems</span>
+        </div>
+        <div class="play-progress-wrap">
+          <div class="progress-track">
+            <div id="play-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="play-progress-text" class="progress-text">0 / 7</span>
+        </div>
+      </div>
+
+      <!-- Boss Strip (shown on World Boss Quizzes) -->
+      <section id="boss-banner" class="boss-banner hidden">
+        <div class="boss-left">
+          <div id="boss-avatar" class="boss-avatar">🦁</div>
+          <div>
+            <div id="boss-name" class="boss-name">King Lion Quiz</div>
+            <div class="boss-action">Beat all 8 mixed questions to earn a Crown + Free Mystery Chest!</div>
+          </div>
+        </div>
+        <div class="boss-right">
+          <div id="boss-hearts" class="hearts-pill">❤️❤️❤️</div>
+          <div class="boss-timer-pill">⏱️ <span id="boss-timer">90</span>s</div>
+        </div>
+      </section>
+
+      <section class="quiz-stage-card">
+        <div class="companion-strip">
+          <div id="play-pet" class="play-pet dressed-pet"></div>
+          <div id="pet-bubble" class="pet-bubble">Listen carefully and pick the matching word!</div>
+          <div id="play-hearts" class="hearts-pill hidden">❤️❤️❤️</div>
+          <div class="streak-pill">🔥 <span id="streak-count">0</span></div>
+          <div class="session-gems-pill">+<span id="session-gems">0</span> 💎</div>
+        </div>
+
+        <div id="question-type-tag" class="question-type-tag">🎧 Listen &amp; Pick</div>
+
+        <!-- Prompt Area -->
+        <div id="question-prompt-box" class="question-prompt-box">
+          <div id="q-visual" class="q-visual">🐘</div>
+          <div id="q-text" class="q-text">Which word matches this clue?</div>
+          <div class="audio-btn-row" id="q-audio-row">
+            <button id="btn-speak-normal" type="button" class="speak-pill">🔊 Hear Word</button>
+            <button id="btn-speak-slow" type="button" class="speak-pill slow">🐢 Slow Voice</button>
+          </div>
+        </div>
+
+        <!-- Multiple Choice Grid (Listen / Story / Riddle) -->
+        <div id="choices-grid" class="choices-grid"></div>
+
+        <!-- Spelling Scramble Board (Spell-the-Word mode) -->
+        <div id="spell-area" class="spell-area hidden">
+          <div id="spell-slots" class="spell-slots"></div>
+          <div id="spell-tiles" class="spell-tiles"></div>
+          <div class="spell-controls">
+            <button id="btn-spell-hint" type="button" class="secondary-btn small-btn">💡 Letter Hint</button>
+            <button id="btn-spell-clear" type="button" class="back-btn">🧹 Clear</button>
+          </div>
+        </div>
+
+        <!-- Encouraging Teaching Feedback Bar -->
+        <div id="feedback-bar" class="feedback-bar hidden">
+          <div id="feedback-content" class="feedback-content"></div>
+          <button id="btn-next-question" type="button" class="primary-btn small-btn">Next ➡</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 3: MEMORY FLIP MATCH -->
+    <main id="view-memory" class="view">
+      <div class="arcade-header">
+        <div>
+          <h2>🃏 Memory Flip — Match Picture to English Word!</h2>
+          <p>Flip two cards to match the picture &amp; clue with its English word. Hear every word aloud!</p>
+        </div>
+        <div class="arcade-controls">
+          <select id="mem-world-select" class="fancy-select" aria-label="Choose Vocabulary World"></select>
+          <div class="pill-group" role="group" aria-label="Board Size">
+            <button class="mini-pill active" data-msize="6">6 Pairs</button>
+            <button class="mini-pill" data-msize="8">8 Pairs</button>
+            <button class="mini-pill" data-msize="10">10 Pairs 🔥</button>
+          </div>
+          <div class="score-pill">✨ <span id="mem-matches">0</span>/<span id="mem-total">6</span></div>
+          <div class="combo-pill">🎯 Moves: <span id="mem-moves">0</span></div>
+          <button id="btn-mem-restart" class="primary-btn small-btn">🔀 New Board</button>
+        </div>
+      </div>
+
+      <div id="memory-grid" class="memory-grid"></div>
+    </main>
+
+    <!-- VIEW 4: WORD BLITZ (ESCALATING SPEED CHALLENGE) -->
+    <main id="view-blitz" class="view">
+      <div class="arcade-header">
+        <div>
+          <h2>⚡ Word Blitz — Escalating Grade K → Grade 2 Sprint!</h2>
+          <p>Answer fast before the timer runs out! Every 5 correct answers boosts the Wave &amp; unlocks harder Grade 2 words!</p>
+        </div>
+        <div class="arcade-controls">
+          <div class="wave-pill">🌊 Wave <span id="blitz-wave">1</span></div>
+          <div class="score-pill">⚡ <span id="blitz-score">0</span></div>
+          <div id="blitz-hearts" class="hearts-pill">❤️❤️❤️</div>
+          <div class="boss-timer-pill">⏱️ <span id="blitz-timer">12</span>s</div>
+          <button id="btn-blitz-start" class="primary-btn small-btn">▶ Start Blitz!</button>
+        </div>
+      </div>
+
+      <section class="quiz-stage-card blitz-stage">
+        <div id="blitz-idle" class="blitz-idle">
+          <div class="big-emoji">⚡📚🦄</div>
+          <h3>How High Can Your Wave Go?</h3>
+          <p>Wave 1 starts with Kindergarten words, Wave 2 brings Grade 1, and Wave 3+ unleashes tricky Grade 2 vocabulary!</p>
+          <p class="best-score-note">🏆 Best Blitz Score: <strong id="blitz-best-score">0</strong></p>
+          <button id="btn-blitz-start-big" class="primary-btn">⚡ Let's Go!</button>
+        </div>
+
+        <div id="blitz-active" class="hidden">
+          <div class="blitz-timer-bar-track">
+            <div id="blitz-timer-bar" class="blitz-timer-bar-fill" style="width: 100%"></div>
+          </div>
+          <div id="blitz-q-tag" class="question-type-tag">⚡ Grade K</div>
+          <div id="blitz-visual" class="q-visual">🐘</div>
+          <div id="blitz-prompt" class="q-text">Read the clue and pick fast!</div>
+          <div class="audio-btn-row">
+            <button id="btn-blitz-speak" type="button" class="speak-pill">🔊 Hear It</button>
+          </div>
+          <div id="blitz-choices" class="choices-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 5: PICTURE DICTIONARY / WORD ALBUM -->
+    <main id="view-album" class="view">
+      <div class="arcade-header">
+        <div>
+          <h2>📖 My Picture Dictionary</h2>
+          <p>Tap any word card to hear it spoken clearly, see its syllables, and listen to its example sentence!</p>
+        </div>
+        <div class="arcade-controls">
+          <select id="album-world-filter" class="fancy-select" aria-label="Filter by World"></select>
+          <div class="pill-group" role="group" aria-label="Mastery Filter">
+            <button class="mini-pill active" data-afilter="all">All (150)</button>
+            <button class="mini-pill" data-afilter="learned">⭐ Learned</button>
+            <button class="mini-pill" data-afilter="new">🌱 To Learn</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="album-grid" class="album-grid"></div>
+    </main>
+
+    <!-- VIEW 6: BOUTIQUE -->
+    <main id="view-boutique" class="view">
+      <div class="boutique-hero">
+        <div class="boutique-preview-box">
+          <div id="boutique-pet-preview" class="pet-avatar-xl dressed-pet"></div>
+          <div id="boutique-pet-title" class="boutique-pet-title">Sparkle</div>
+          <div id="boutique-rank-label" class="boutique-rank-label">🌱 Word Sprout</div>
+        </div>
+        <div class="boutique-info">
+          <h2>👑 Word Quest Dress-Up Boutique</h2>
+          <p>Spend your <strong>💎 Magic Gems</strong> to unlock scholar hats, spellbooks, sparkle auras, and new reading buddies!</p>
+          <div class="boutique-bar">
+            <div class="gem-pill big-gem-pill">💎 <span id="boutique-gems">0</span> Gems</div>
+            <button id="btn-buy-chest" class="chest-btn">🎁 Mystery Chest (35 💎)</button>
+            <button id="btn-free-chest" class="chest-btn hidden">🎁 Open Earned Chest (<span id="boutique-chest-count">0</span>)</button>
+          </div>
+          <div class="subtab-row" role="tablist">
+            <button class="subtab-btn active" data-rtab="hat">👑 Hats</button>
+            <button class="subtab-btn" data-rtab="gear">📖 Gear</button>
+            <button class="subtab-btn" data-rtab="aura">✨ Auras</button>
+            <button class="subtab-btn" data-rtab="pet">🦉 New Buddies</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="shop-grid" class="shop-grid"></div>
+    </main>
+  </div>
+
+  <!-- Compact Viewport-Safe Celebration Modal -->
+  <div id="celebration-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cel-title">
+    <div class="modal-card">
+      <div id="cel-pet" class="cel-pet dressed-pet"></div>
+      <h2 id="cel-title">Hooray! Adventure Complete!</h2>
+      <div id="cel-stars" class="cel-stars">⭐⭐⭐</div>
+      <p id="cel-message" class="cel-message">You learned awesome new English words!</p>
+      <div id="cel-gem-reward" class="cel-gem-reward">+25 💎 Magic Gems!</div>
+      <div id="cel-bonus-banner" class="cel-sticker-unlock hidden">
+        <div id="cel-bonus-icon" class="unlock-icon">🎁</div>
+        <div class="unlock-text">
+          <span class="unlock-badge">BONUS REWARD!</span>
+          <div id="cel-bonus-name" class="unlock-name">Free Mystery Chest!</div>
+        </div>
+      </div>
+      <div class="cel-stats">
+        <div class="stat-box">
+          <span class="stat-label" id="cel-stat1-label">Score</span>
+          <strong id="cel-stat1-val">7 / 7</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" id="cel-stat2-label">Best Streak</span>
+          <strong id="cel-stat2-val">7</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-cel-replay" class="secondary-btn">🔁 Play Again</button>
+        <button id="btn-cel-next" class="primary-btn">Next World ➡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Mystery Chest Modal -->
+  <div id="chest-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="chest-title">
+    <div class="modal-card">
+      <h2 id="chest-title">🎁 Mystery Treasure Chest!</h2>
+      <p id="chest-prompt">Tap the glowing treasure chest 3 times to crack it open!</p>
+      <button id="chest-tap-btn" class="chest-tap-btn" type="button">🎁</button>
+      <div id="chest-taps-dots" class="chest-taps-dots">✨ ✨ ✨</div>
+      <div id="chest-prize-box" class="chest-prize-box hidden">
+        <div id="chest-prize-icon" class="unlock-icon">👑</div>
+        <div id="chest-prize-name" class="unlock-name">Reading Crown Unlocked!</div>
+        <p id="chest-prize-desc" class="cel-message">Your buddy is wearing your new prize!</p>
+        <button id="btn-chest-close" class="primary-btn">Yay! Awesome! ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/words.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
