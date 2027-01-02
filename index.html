@@ -47,8 +47,8 @@
           <span>⭐</span>
           <span id="total-stars">0</span>
         </div>
-        <button id="btn-challenge" class="icon-pill challenge-toggle" title="Challenge Mode: Keys hide glow for 2x Gems!">
-          🧠 <span id="challenge-label">Guided</span>
+        <button id="btn-challenge" class="icon-pill challenge-toggle" title="Cycle difficulty: Guided (1x) → Challenge (2x) → Master (3x + 3 Hearts!)">
+          <span id="challenge-icon">💡</span> <span id="challenge-label">Guided</span>
         </button>
         <button id="btn-case" class="icon-pill" title="Switch ABC / abc">ABC</button>
         <button id="btn-hands" class="icon-pill active" title="Show or Hide Finger Guide">🖐️</button>
@@ -138,6 +138,8 @@
         <div class="companion-strip">
           <div id="play-pet" class="play-pet dressed-pet"></div>
           <div id="pet-bubble" class="pet-bubble">Press the glowing key on your keyboard!</div>
+          <div class="hearts-pill hidden" id="hearts-pill" title="Master Mode Hearts">❤️❤️❤️</div>
+          <div class="wpm-pill" id="wpm-pill" title="Typing Speed">⚡ <span id="wpm-count">0</span> WPM</div>
           <div class="streak-pill" id="streak-pill">🔥 <span id="streak-count">0</span></div>
           <div class="session-gems-pill" id="session-gems-pill">+<span id="session-gems">0</span> 💎</div>
         </div>
@@ -170,13 +172,16 @@
             <button class="mini-pill active" data-rdeck="animals">🐾 Animals</button>
             <button class="mini-pill" data-rdeck="magic">🦄 Magic</button>
             <button class="mini-pill" data-rdeck="treats">🧁 Treats</button>
+            <button class="mini-pill" data-rdeck="hard">🔥 Hard</button>
             <button class="mini-pill" data-rdeck="mix">🌈 Mix</button>
           </div>
           <div class="pill-group" role="group" aria-label="Rival Speed">
             <button class="mini-pill active" data-rspeed="easy">🐢 Chill</button>
             <button class="mini-pill" data-rspeed="normal">🐰 Fast</button>
             <button class="mini-pill" data-rspeed="turbo">🚀 Turbo</button>
+            <button class="mini-pill" data-rspeed="ultra">☄️ Ultra</button>
           </div>
+          <div class="wave-pill" id="race-level-pill" title="Win races in a row to level up rival speed & gem rewards!">🏆 Lv <span id="race-level">1</span></div>
           <button id="btn-race-start" class="primary-btn small-btn">🏁 Start Race!</button>
         </div>
       </div>
@@ -224,7 +229,8 @@
           <div class="pill-group" role="group" aria-label="Balloon letters">
             <button class="mini-pill active" data-bset="home">Home Row</button>
             <button class="mini-pill" data-bset="all">A–Z</button>
-            <button class="mini-pill" data-bset="words">✨ Words!</button>
+            <button class="mini-pill" data-bset="words">✨ Words</button>
+            <button class="mini-pill" data-bset="hard">🔥 Hard Words</button>
             <button class="mini-pill" data-bset="numbers">1–9</button>
           </div>
           <div class="pill-group" role="group" aria-label="Balloon speed">
@@ -232,6 +238,7 @@
             <button class="mini-pill" data-bspeed="medium">🐰 Bouncy</button>
             <button class="mini-pill" data-bspeed="turbo">🚀 Speedy</button>
           </div>
+          <div class="wave-pill" id="balloon-wave-pill">🌊 Wave <span id="balloon-wave">1</span></div>
           <div class="score-pill">🎈 <span id="balloon-score">0</span></div>
           <div class="combo-pill" id="balloon-combo-pill">🌈 x<span id="balloon-combo">0</span></div>
           <button id="btn-balloon-toggle" class="primary-btn small-btn">▶ Start!</button>
@@ -302,7 +309,7 @@
             <button class="subtab-btn" data-rtab="gear">🪄 Magic Gear</button>
             <button class="subtab-btn" data-rtab="aura">✨ Auras</button>
             <button class="subtab-btn" data-rtab="pet">🐲 New Buddies</button>
-            <button class="subtab-btn" data-rtab="stickers">📖 Stickers (<span id="sticker-tab-count">0/16</span>)</button>
+            <button class="subtab-btn" data-rtab="stickers">📖 Stickers (<span id="sticker-tab-count">0/20</span>)</button>
           </div>
         </div>
       </div>

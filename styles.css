@@ -239,6 +239,13 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
   box-shadow: 0 4px 12px rgba(154, 116, 255, 0.35);
 }
 
+.challenge-toggle.master-on {
+  background: linear-gradient(135deg, #ff5f5f, #ff9922);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(255, 95, 95, 0.42);
+}
+
 .icon-pill:hover { transform: scale(1.05); }
 
 /* Views */
@@ -366,6 +373,16 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
 .dressed-pet.aura-galaxy {
   background: radial-gradient(circle at 30% 30%, #4a357a, #1e1640) !important;
   box-shadow: 0 0 0 5px rgba(142, 108, 255, 0.45), 0 0 26px rgba(142, 108, 255, 0.75) !important;
+}
+
+.dressed-pet.aura-phoenix {
+  background: radial-gradient(circle at 30% 30%, #fff4cc, #ff9d5c) !important;
+  box-shadow: 0 0 0 5px rgba(255, 115, 45, 0.45), 0 0 26px rgba(255, 80, 40, 0.75) !important;
+}
+
+.dressed-pet.aura-prism {
+  background: radial-gradient(circle at 30% 30%, #ffffff, #d9f3ff, #f7d9ff) !important;
+  box-shadow: 0 0 0 4px #5ce1ff, 0 0 0 8px #ff85d8, 0 0 28px #a78bfa !important;
 }
 
 /* HERO CARD (MAP) */
@@ -660,6 +677,23 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
 
 .world-title-row h2 { font-size: 1.32rem; }
 .world-desc { font-size: 0.94rem; color: var(--ink-soft); }
+
+.world-tier-badge {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.78rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #ffeaf5;
+  color: var(--pink-dark);
+  vertical-align: middle;
+}
+
+.world-tier-badge.tier-hard {
+  background: linear-gradient(135deg, #ff7070, #ff9d3b);
+  color: #fff;
+}
 
 .world-keys-tag {
   background: #f7f0ff;
@@ -960,6 +994,37 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
   max-width: 500px;
 }
 
+.hearts-pill {
+  background: #fff0f4;
+  border: 2px solid #ffb3c9;
+  color: #d92d62;
+  font-family: "Fredoka", sans-serif;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.98rem;
+  letter-spacing: 2px;
+}
+
+.wpm-pill {
+  background: #f2f9ff;
+  border: 2px solid #b5dcff;
+  color: #1f64b5;
+  font-family: "Fredoka", sans-serif;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+}
+
+.wave-pill {
+  background: linear-gradient(135deg, #e7f6ff, #efe5ff);
+  border: 2px solid #b4d4ff;
+  color: #4640a8;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.92rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
 .streak-pill {
   background: #fff3da;
   border: 2px solid #ffd06d;
@@ -1016,6 +1081,19 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
   border: 3px solid #e2d5ff;
   color: #a395ba;
   transition: all 0.16s ease;
+}
+
+.prompt-char.sentence-char {
+  min-width: 34px;
+  height: 48px;
+  padding: 0 7px;
+  font-size: 1.55rem;
+  border-radius: 12px;
+}
+
+.prompt-char.sentence-char.space-char {
+  min-width: 38px;
+  font-size: 0.72rem;
 }
 
 .prompt-char.space-char {
@@ -1109,11 +1187,46 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
 }
 
 .key-cap.key-wide {
-  flex: 0 1 82px;
-  min-width: 68px;
-  font-size: 0.88rem;
+  flex: 0 1 72px;
+  min-width: 58px;
+  font-size: 0.85rem;
   background: #f0ebf8;
   color: var(--ink-soft);
+}
+
+.key-cap.key-shift {
+  flex: 0 1 76px;
+  min-width: 64px;
+  font-size: 0.78rem;
+  background: #f2ebfc;
+  color: var(--ink-soft);
+}
+
+.key-cap.key-dual {
+  line-height: 1;
+}
+
+.key-cap .key-sub {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+  opacity: 0.85;
+}
+
+.key-cap .key-main {
+  margin-top: 5px;
+}
+
+.key-cap.shift-target {
+  background: linear-gradient(135deg, #ffe27a, #ff99cc) !important;
+  border-color: #d93b8a !important;
+  border-bottom-color: #d93b8a !important;
+  color: #3c2a4d !important;
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 0 0 4px rgba(255, 184, 48, 0.4), 0 8px 16px rgba(230, 74, 150, 0.28);
+  z-index: 3;
 }
 
 .key-cap.key-space {
@@ -1183,9 +1296,15 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
 }
 
 .compact-kb .key-cap.key-wide {
-  min-width: 62px;
-  flex: 0 1 70px;
-  font-size: 0.85rem;
+  min-width: 56px;
+  flex: 0 1 64px;
+  font-size: 0.82rem;
+}
+
+.compact-kb .key-cap.key-shift {
+  min-width: 54px;
+  flex: 0 1 64px;
+  font-size: 0.72rem;
 }
 
 .compact-kb .key-cap.key-space {

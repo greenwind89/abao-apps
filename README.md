@@ -1,21 +1,26 @@
 # ⌨️ Magic Keys — Keyboard Adventure
 
-A playful, kid-friendly typing game built for 6-year-old beginners learning the keyboard — packed with varied challenges, races, boss battles, and dress-up rewards!
+A playful, progressively challenging typing game built for kids learning the keyboard — scaling smoothly from first home-row letters all the way to Shift Capitals, Punctuation, 2-sentence stories, Master Mode (3 Hearts), and Galactic Speed Bosses!
 
 **Play online:** https://greenwind89.github.io/abao-apps/
 
 ## Features
 
-- **4 Progressive Worlds (16 Varied Levels — Never Repetitive!):**
-  - Words are drawn from large themed banks and freshly shuffled every time you play.
-  - **🔍 Mystery Picture Puzzles** — Spell yummy foods, animals, and castle treasures from their pictures.
-  - **🐉 Boss Battles** at the end of every world (Wake the Sleepy Dragon, Catch the Wish Comet, Paint the Rainbow Bridge, and Royal Crown Party) with a Magic Power meter and free Mystery Treasure Chest rewards!
-- **🧠 Challenge Mode (2x Gems!):** Toggle from *Guided* to *Challenge 2x* in the top bar — target keys hide their glow so she can find them from memory for double gems (with a gentle helper glow after ~3 seconds or on a wrong tap so she never gets stuck).
-- **🏁 Unicorn Dash — Rainbow Typing Race:** Race your dressed-up buddy against Shelly 🐢, Pip 🦊, or Zippy 🐲 across Animals, Magic, Treats, or Mix decks!
-- **🎈 Upgraded Balloon Pop:** Includes **✨ Word Balloons**, glowing **⭐ Golden Balloons** (5x gems + slow-motion!), and **🌈 Rainbow Fever Combos**!
-- **🎯 Magic Quests & 🎁 Mystery Treasure Chests:** Rotating 3-quest missions that award Gems and interactive tap-to-open Treasure Chests.
-- **👑 Magic Dress-Up Boutique & Buddy Ranks:** Spend Magic Gems 💎 on crowns, bows, fairy wands, rainbow auras, and new buddies (🐲 🦊 🐬 🦉) that appear with her everywhere in the game, plus 16 collectible stickers!
-- **🌈 Free Play Studio:** Press any key to see it light up, hear its name spoken aloud, and play back typed words.
+- **7 Escalating Worlds (28 Varied Levels — Starter → Ultimate 👑):**
+  - 🌸 **World 1 — Home Row Meadow** (*Starter*)
+  - ⭐ **World 2 — Starlight Top Row** (*Easy*)
+  - 🌈 **World 3 — Rainbow Garden** (*Medium*)
+  - 👑 **World 4 — Keyboard Superstar** (*Tricky*)
+  - 🏰 **World 5 — Capital Castle** (*Hard 🔥*) — Real **Shift + Capital/lowercase** typing with opposite-hand Shift highlighting!
+  - 🔮 **World 6 — Punctuation Palace** (*Super Hard ⚡*) — Periods (`.`), commas (`,`), apostrophes (`'`), exclamations (`!`), and question marks (`?`)!
+  - 🚀 **World 7 — Galactic Grandmaster** (*ULTIMATE 👑*) — Mixed numbers & sentences, 8–11 letter Meteor Word Blitz, 2-sentence mini-stories, and the Final Galactic Boss!
+- **3-Tier Difficulty Toggle (`💡 Guided` → `🧠 Challenge 2x` → `🔥 Master 3x`):**
+  - **Guided (1x 💎):** Instant key & Shift glow.
+  - **Challenge (2x 💎):** Hidden glow for 2.8s (memory test).
+  - **Master (3x 💎):** Zero key hints, **3 Hearts ❤️❤️❤️**, live WPM meter, and triple gems!
+- **🏁 Unicorn Dash — Escalating Typing Race:** 4 rivals (`🐢 Shelly`, `🦊 Pip`, `🐲 Zippy`, `☄️ Nova Ultra`), 5 word decks (including `🔥 Hard`), and consecutive **Dash Level** scaling where every win speeds up the rival and boosts the gem jackpot!
+- **🎈 Balloon Pop — Escalating Waves:** Includes `✨ Words` and `🔥 Hard Words`, Golden Star slow-mo balloons, Rainbow Fever combos, and **Waves (`🌊 Wave 1 → 2 → 3...`)** that get faster every 8 pops!
+- **👑 Magic Dress-Up Boutique & Prestige Rewards:** Spend Magic Gems 💎 on crowns, fairy wands, galaxy & phoenix auras, new buddies (🐲 🦊 🐬 🦉 🧜‍♀️ 🧚 🐦‍🔥), Mystery Treasure Chests, 9 Buddy Ranks, and 20 collectible stickers!
 
 ## Run Locally
 

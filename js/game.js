@@ -1,4 +1,4 @@
-// Main game controller for Magic Keys — Keyboard Adventure (Challenges & Rewards Edition)
+// Main game controller for Magic Keys — Escalating Difficulty, Shift/Punctuation, Master Mode & Prestige Rewards
 (() => {
   const STORAGE_KEY = "magic_keys_progress_v1";
 
@@ -22,7 +22,7 @@
   const GENTLE_TRY_MESSAGES = [
     "Almost! Look at the glowing key below! 👇",
     "Oopsie! Try the bouncy glowing key! ✨",
-    "Good try! Find the glowing letter! 🦄",
+    "Good try! Find the right key! 🦄",
   ];
 
   const STUDIO_COLORS = [
@@ -41,23 +41,30 @@
   const RACE_RIVALS = {
     easy: { emoji: "🐢", name: "Shelly", speedPerSec: 3.1, reward: 25 },
     normal: { emoji: "🦊", name: "Pip", speedPerSec: 5.0, reward: 35 },
-    turbo: { emoji: "🐲", name: "Zippy", speedPerSec: 7.2, reward: 45 },
+    turbo: { emoji: "🐲", name: "Zippy", speedPerSec: 7.2, reward: 50 },
+    ultra: { emoji: "☄️", name: "Nova", speedPerSec: 9.4, reward: 70 },
   };
 
-  // Persistent State (backwards-compatible with v1!)
+  const DIFFICULTY_META = {
+    guided: { icon: "💡", label: "Guided", mult: 1 },
+    challenge: { icon: "🧠", label: "Challenge 2x", mult: 2 },
+    master: { icon: "🔥", label: "Master 3x", mult: 3 },
+  };
+
   const defaultProgress = {
     stars: {},
-    gems: 25, // welcoming starter gems!
+    gems: 25,
     xp: 0,
     chests: 0,
     bestBalloons: 0,
     totalRaceWins: 0,
     totalChallengeWins: 0,
+    totalMasterWins: 0,
     pet: "🦄",
     petName: "Sparkle",
     ownedItems: ["hat-none", "gear-none", "aura-none"],
     equipped: { hat: "hat-none", gear: "gear-none", aura: "aura-none" },
-    challengeMode: false,
+    difficultyMode: "guided", // "guided" | "challenge" | "master"
     lowercase: false,
     showHands: true,
     sound: true,
@@ -70,8 +77,10 @@
       balloonsPopped: 0,
       racesWon: 0,
       challengeLevels: 0,
+      masterLevels: 0,
       bossesBeaten: 0,
       goldBalloons: 0,
+      bestBalloonWave: 1,
     },
     migratedV2: true,
   };
@@ -90,6 +99,8 @@
   let streak = 0;
   let bestStreak = 0;
   let sessionGems = 0;
+  let masterHearts = 3;
+  let lessonStartTime = 0;
   let lessonLocked = false;
   let challengeHintTimer = null;
   let challengeHintRevealed = false;
@@ -101,6 +112,7 @@
   let raceRunning = false;
   let raceDeck = "animals";
   let raceSpeed = "easy";
+  let raceStreakLevel = 1;
   let racePlayerPct = 0;
   let raceRivalPct = 0;
   let raceWords = [];
@@ -109,13 +121,14 @@
   let raceWordsTyped = 0;
   let raceRaf = null;
   let lastRaceFrame = 0;
-  let modalMode = "lesson"; // "lesson" | "race"
+  let modalMode = "lesson"; // "lesson" | "race" | "master-retry"
 
   // Balloon Mode State
   let balloonRunning = false;
   let balloonSet = "home";
   let balloonSpeed = "slow";
   let balloonScore = 0;
+  let balloonWave = 1;
   let balloonCombo = 0;
   let balloonSlowUntil = 0;
   let balloons = [];
@@ -148,6 +161,7 @@
     totalStars: document.getElementById("total-stars"),
     btnHome: document.getElementById("btn-home"),
     btnChallenge: document.getElementById("btn-challenge"),
+    challengeIcon: document.getElementById("challenge-icon"),
     challengeLabel: document.getElementById("challenge-label"),
     btnCase: document.getElementById("btn-case"),
     btnHands: document.getElementById("btn-hands"),
@@ -184,6 +198,8 @@
     bossTimer: document.getElementById("boss-timer"),
     playPet: document.getElementById("play-pet"),
     petBubble: document.getElementById("pet-bubble"),
+    heartsPill: document.getElementById("hearts-pill"),
+    wpmCount: document.getElementById("wpm-count"),
     streakCount: document.getElementById("streak-count"),
     sessionGems: document.getElementById("session-gems"),
     wordIllustration: document.getElementById("word-illustration"),
@@ -194,6 +210,7 @@
 
     // Race view
     btnRaceStart: document.getElementById("btn-race-start"),
+    raceLevel: document.getElementById("race-level"),
     racePlayerTrail: document.getElementById("race-player-trail"),
     racePlayerToken: document.getElementById("race-player-token"),
     raceRivalTrail: document.getElementById("race-rival-trail"),
@@ -208,6 +225,7 @@
     balloonSky: document.getElementById("balloon-sky"),
     balloonFeverBanner: document.getElementById("balloon-fever-banner"),
     balloonStartOverlay: document.getElementById("balloon-start-overlay"),
+    balloonWave: document.getElementById("balloon-wave"),
     balloonScore: document.getElementById("balloon-score"),
     balloonCombo: document.getElementById("balloon-combo"),
     balloonComboPill: document.getElementById("balloon-combo-pill"),
@@ -273,7 +291,7 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        const fresh = {
+        return {
           ...defaultProgress,
           stars: {},
           ownedItems: [...defaultProgress.ownedItems],
@@ -281,17 +299,28 @@
           questStats: { ...defaultProgress.questStats },
           quests: pickFreshQuests(),
         };
-        return fresh;
       }
       const parsed = JSON.parse(raw);
       const stars = { ...(parsed.stars || {}) };
       const existingStarsTotal = Object.values(stars).reduce((a, v) => a + (Number(v) || 0), 0);
-
-      // Retroactive reward if upgrading from v1!
       const isUpgrade = !parsed.migratedV2;
+
+      // Migrate legacy boolean challengeMode -> 3-tier difficultyMode
+      let diffMode = parsed.difficultyMode;
+      if (!DIFFICULTY_META[diffMode]) {
+        diffMode = parsed.challengeMode ? "challenge" : "guided";
+      }
+
+      // Filter any stale quest IDs that no longer exist
+      let quests = Array.isArray(parsed.quests)
+        ? parsed.quests.filter((q) => MagicLevels.QUEST_POOL.some((def) => def.id === q.id))
+        : [];
+      if (quests.length !== 3) quests = pickFreshQuests();
+
       const merged = {
         ...defaultProgress,
         ...parsed,
+        difficultyMode: diffMode,
         stars,
         ownedItems: Array.isArray(parsed.ownedItems)
           ? Array.from(new Set([...defaultProgress.ownedItems, ...parsed.ownedItems]))
@@ -299,7 +328,7 @@
         equipped: { ...defaultProgress.equipped, ...(parsed.equipped || {}) },
         seenStickers: Array.isArray(parsed.seenStickers) ? parsed.seenStickers : [],
         questStats: { ...defaultProgress.questStats, ...(parsed.questStats || {}) },
-        quests: Array.isArray(parsed.quests) && parsed.quests.length === 3 ? parsed.quests : pickFreshQuests(),
+        quests,
         migratedV2: true,
       };
       if (isUpgrade) {
@@ -309,10 +338,7 @@
       }
       return merged;
     } catch (_) {
-      return {
-        ...defaultProgress,
-        quests: pickFreshQuests(),
-      };
+      return { ...defaultProgress, quests: pickFreshQuests() };
     }
   }
 
@@ -324,6 +350,10 @@
 
   function getTotalStars() {
     return Object.values(progress.stars).reduce((acc, v) => acc + (Number(v) || 0), 0);
+  }
+
+  function getDifficulty() {
+    return DIFFICULTY_META[progress.difficultyMode] || DIFFICULTY_META.guided;
   }
 
   function addGems(amount) {
@@ -341,8 +371,9 @@
     progress.xp = (progress.xp || 0) + amount;
   }
 
-  function formatDisplayChar(ch) {
+  function formatDisplayChar(ch, caseSensitive = false) {
     if (ch === " ") return "SPACE";
+    if (caseSensitive) return ch;
     if (progress.lowercase && /^[A-Z]$/.test(ch)) return ch.toLowerCase();
     return ch;
   }
@@ -357,14 +388,15 @@
     return MagicLevels.SHOP_ITEMS.find((i) => i.id === id) || null;
   }
 
-  // Render dressed-up buddy with equipped hat, gear, and aura!
   function renderDressedPet(el) {
     if (!el) return;
     const hatItem = getShopItem(progress.equipped.hat);
     const gearItem = getShopItem(progress.equipped.gear);
     const auraId = progress.equipped.aura || "aura-none";
 
-    el.classList.remove("aura-pink", "aura-gold", "aura-rainbow", "aura-galaxy");
+    el.classList.remove(
+      "aura-pink", "aura-gold", "aura-rainbow", "aura-galaxy", "aura-phoenix", "aura-prism"
+    );
     if (auraId !== "aura-none") el.classList.add(auraId);
 
     const hatHtml = hatItem && !hatItem.free ? `<span class="pet-hat">${hatItem.icon}</span>` : "";
@@ -413,7 +445,6 @@
     els.totalGems.textContent = String(progress.gems || 0);
     els.boutiqueGems.textContent = String(progress.gems || 0);
 
-    // Rank & XP bar
     const { cur, next } = MagicLevels.getRank(progress.xp || 0);
     els.rankBadge.textContent = `${cur.icon} ${cur.title}`;
     els.boutiqueRankLabel.textContent = `${cur.icon} ${cur.title}`;
@@ -427,17 +458,28 @@
       els.xpLabel.textContent = `${progress.xp} XP • MAX!`;
     }
 
-    // Chest buttons
     const chests = progress.chests || 0;
     els.chestCount.textContent = String(chests);
     els.boutiqueChestCount.textContent = String(chests);
     els.btnOpenChest.classList.toggle("hidden", chests <= 0);
     els.btnFreeChest.classList.toggle("hidden", chests <= 0);
 
-    // Challenge mode toggle
-    els.btnChallenge.classList.toggle("challenge-on", progress.challengeMode);
-    els.challengeLabel.textContent = progress.challengeMode ? "Challenge 2x" : "Guided";
-    els.playModePill.classList.toggle("hidden", !progress.challengeMode);
+    // 3-Tier Difficulty Toggle UI
+    const diff = getDifficulty();
+    els.btnChallenge.classList.toggle("challenge-on", progress.difficultyMode === "challenge");
+    els.btnChallenge.classList.toggle("master-on", progress.difficultyMode === "master");
+    els.challengeIcon.textContent = diff.icon;
+    els.challengeLabel.textContent = diff.label;
+
+    if (progress.difficultyMode === "guided") {
+      els.playModePill.classList.add("hidden");
+    } else {
+      els.playModePill.classList.remove("hidden");
+      els.playModePill.textContent =
+        progress.difficultyMode === "master" ? "🔥 Master 3x Gems!" : "🧠 Challenge 2x Gems!";
+    }
+    els.heartsPill.classList.toggle("hidden", progress.difficultyMode !== "master");
+    updateHeartsUI();
 
     els.btnCase.textContent = progress.lowercase ? "abc" : "ABC";
     els.btnCase.classList.toggle("active", progress.lowercase);
@@ -456,6 +498,7 @@
 
     els.petNameLabel.textContent = progress.petName;
     els.boutiquePetTitle.textContent = progress.petName;
+    els.raceLevel.textContent = String(raceStreakLevel);
 
     renderPetPicker();
     renderAllDressedPets();
@@ -465,12 +508,23 @@
     MagicKeyboard.updateCase(els.balloonKbMini, progress.lowercase);
     MagicKeyboard.updateCase(els.studioKeyboard, progress.lowercase);
 
-    if (currentView === "play" && activeLevel) {
-      renderCurrentPrompt();
+    if (currentView === "play" && activeLevel) renderCurrentPrompt();
+    if (currentView === "race" && raceRunning) renderRacePrompt();
+  }
+
+  function updateHeartsUI() {
+    els.heartsPill.textContent = "❤️".repeat(Math.max(0, masterHearts)) + "🤍".repeat(Math.max(0, 3 - masterHearts));
+  }
+
+  function updateWpmUI() {
+    if (!lessonStartTime || totalCorrect < 2) {
+      els.wpmCount.textContent = "0";
+      return 0;
     }
-    if (currentView === "race" && raceRunning) {
-      renderRacePrompt();
-    }
+    const mins = Math.max(0.05, (performance.now() - lessonStartTime) / 60000);
+    const wpm = Math.round(totalCorrect / 5 / mins);
+    els.wpmCount.textContent = String(wpm);
+    return wpm;
   }
 
   function switchView(name) {
@@ -540,9 +594,7 @@
       `;
 
       const claimBtn = card.querySelector(".quest-claim-btn");
-      if (claimBtn) {
-        claimBtn.addEventListener("click", () => claimQuest(idx, def));
-      }
+      if (claimBtn) claimBtn.addEventListener("click", () => claimQuest(idx, def));
       els.questsGrid.appendChild(card);
     });
   }
@@ -554,7 +606,6 @@
     MagicSound.playGemChime();
     launchConfetti(45);
 
-    // If all 3 quests claimed -> bonus Mystery Chest + fresh 3 quests!
     if (progress.quests.every((q) => q.claimed)) {
       progress.chests = (progress.chests || 0) + 1;
       progress.quests = pickFreshQuests();
@@ -564,8 +615,10 @@
         balloonsPopped: 0,
         racesWon: 0,
         challengeLevels: 0,
+        masterLevels: 0,
         bossesBeaten: 0,
         goldBalloons: 0,
+        bestBalloonWave: 1,
       };
       MagicSound.speak("Woohoo! All quests complete! You earned a Mystery Treasure Chest!");
     }
@@ -583,6 +636,7 @@
     MagicLevels.WORLDS.forEach((world) => {
       const section = document.createElement("section");
       section.className = "world-section";
+      const isHardTier = world.tier && /Hard|ULTIMATE/i.test(world.tier);
 
       const head = document.createElement("div");
       head.className = "world-head";
@@ -590,7 +644,7 @@
         <div class="world-title-row">
           <div class="world-icon">${world.icon}</div>
           <div>
-            <h2>${world.name}</h2>
+            <h2>${world.name} ${world.tier ? `<span class="world-tier-badge${isHardTier ? " tier-hard" : ""}">${world.tier}</span>` : ""}</h2>
             <div class="world-desc">${world.desc}</div>
           </div>
         </div>
@@ -616,6 +670,8 @@
             ? `🐉 BOSS ${lvl.num}`
             : lvl.mode === "mystery"
             ? `🔍 Mystery ${lvl.num}`
+            : lvl.caseSensitive
+            ? `⇧ Level ${lvl.num}`
             : `Level ${lvl.num}`;
 
         const starsHtml = [1, 2, 3]
@@ -641,7 +697,7 @@
     });
   }
 
-  // ---------- TYPING LESSON / MYSTERY / BOSS ENGINE ----------
+  // ---------- TYPING LESSON / SHIFT / PUNCTUATION / BOSS / MASTER ENGINE ----------
   function stopLessonTimers() {
     if (challengeHintTimer) {
       clearTimeout(challengeHintTimer);
@@ -664,6 +720,8 @@
     streak = 0;
     bestStreak = 0;
     sessionGems = 0;
+    masterHearts = 3;
+    lessonStartTime = 0;
     lessonLocked = false;
     challengeHintRevealed = false;
     bossBoostUsed = false;
@@ -674,14 +732,15 @@
         ? "🐉 BOSS BATTLE"
         : activeLevel.mode === "mystery"
         ? "🔍 MYSTERY PUZZLE"
+        : activeLevel.caseSensitive
+        ? `⇧ Level ${activeLevel.num}`
         : `Level ${activeLevel.num}`;
     els.playLevelTitle.textContent = activeLevel.title;
-    els.playModePill.classList.toggle("hidden", !progress.challengeMode);
     els.streakCount.textContent = "0";
+    els.wpmCount.textContent = "0";
     els.sessionGems.textContent = "0";
     els.petBubble.textContent = activeLevel.tip;
 
-    // Boss Battle setup
     if (activeLevel.mode === "boss") {
       els.bossBanner.classList.remove("hidden");
       els.bossAvatar.textContent = activeLevel.bossEmoji || "🐉";
@@ -706,6 +765,7 @@
       els.bossBanner.classList.add("hidden");
     }
 
+    syncSettingsUI();
     switchView("play");
     renderCurrentPrompt();
     announceCurrentItem();
@@ -720,7 +780,7 @@
     return item ? item.text[charIndex] : null;
   }
 
-  function scheduleChallengeHint(expected) {
+  function scheduleDifficultyHints(expected, isCaseSensitive) {
     if (challengeHintTimer) clearTimeout(challengeHintTimer);
     challengeHintRevealed = false;
 
@@ -730,34 +790,38 @@
       return;
     }
 
-    if (!progress.challengeMode) {
-      MagicKeyboard.highlightTarget(els.keyboardContainer, expected);
-      MagicKeyboard.highlightFinger(els.handsContainer, expected);
+    if (progress.difficultyMode === "guided") {
+      MagicKeyboard.highlightTarget(els.keyboardContainer, expected, isCaseSensitive);
+      MagicKeyboard.highlightFinger(els.handsContainer, expected, isCaseSensitive);
       return;
     }
 
-    // In Challenge Mode, hide key glow for 2.8 seconds so she finds it from memory!
+    // Challenge & Master modes hide immediate key glow!
     MagicKeyboard.highlightTarget(els.keyboardContainer, null);
     MagicKeyboard.highlightFinger(els.handsContainer, null);
-    challengeHintTimer = setTimeout(() => {
-      if (currentView !== "play" || lessonLocked) return;
-      challengeHintRevealed = true;
-      MagicKeyboard.highlightTarget(els.keyboardContainer, expected);
-      MagicKeyboard.highlightFinger(els.handsContainer, expected);
-    }, 2800);
+
+    // Master mode NEVER auto-glows; Challenge mode gently reveals after 2.8s
+    if (progress.difficultyMode === "challenge") {
+      challengeHintTimer = setTimeout(() => {
+        if (currentView !== "play" || lessonLocked) return;
+        challengeHintRevealed = true;
+        MagicKeyboard.highlightTarget(els.keyboardContainer, expected, isCaseSensitive);
+        MagicKeyboard.highlightFinger(els.handsContainer, expected, isCaseSensitive);
+      }, 2800);
+    }
   }
 
   function renderCurrentPrompt() {
     const item = getCurrentItem();
     if (!item) return;
 
+    const isCaseSensitive = Boolean(activeLevel.caseSensitive);
+    const isLongSentence = item.text.length >= 16;
     const totalItems = activeItems.length;
     const pct = Math.round((itemIndex / totalItems) * 100);
     els.playProgressFill.style.width = `${pct}%`;
     els.playProgressText.textContent = `${itemIndex} / ${totalItems}`;
-    if (activeLevel.mode === "boss") {
-      els.bossMeterFill.style.width = `${pct}%`;
-    }
+    if (activeLevel.mode === "boss") els.bossMeterFill.style.width = `${pct}%`;
 
     if (item.emoji) {
       els.wordIllustration.textContent = item.emoji;
@@ -771,27 +835,37 @@
       const ch = item.text[i];
       const span = document.createElement("span");
       span.className = "prompt-char";
+      if (isLongSentence) span.classList.add("sentence-char");
       if (ch === " ") span.classList.add("space-char");
       if (i < charIndex) span.classList.add("done");
       if (i === charIndex) span.classList.add("current");
-      // Mystery mode gives soft tracing-paper letters for upcoming characters!
       if (activeLevel.mode === "mystery" && i > charIndex && ch !== " ") {
         span.style.opacity = "0.45";
       }
-      span.textContent = formatDisplayChar(ch);
+      span.textContent = formatDisplayChar(ch, isCaseSensitive);
       els.promptDisplay.appendChild(span);
     }
 
     const expected = getExpectedChar();
-    scheduleChallengeHint(expected);
+    scheduleDifficultyHints(expected, isCaseSensitive);
 
     if (expected) {
       const finger = MagicKeyboard.getFingerInfo(expected);
-      const keyName = expected === " " ? "SPACE" : formatDisplayChar(expected);
+      const keyName = expected === " " ? "SPACE" : formatDisplayChar(expected, isCaseSensitive);
       const fingerName = finger ? finger.name : "matching finger";
-      els.fingerHintBanner.innerHTML = progress.challengeMode
-        ? `🧠 Challenge Mode (2x 💎): Find <strong>${keyName}</strong> from memory! (Hint glows in 3s)`
-        : `Press <strong>${keyName}</strong> with your <strong>${fingerName}</strong>!`;
+      const shiftNeeded = MagicKeyboard.needsShift(expected, isCaseSensitive);
+      const shiftHand =
+        MagicKeyboard.getRecommendedShiftKey(expected) === "SHIFTRIGHT" ? "Right Shift" : "Left Shift";
+
+      if (progress.difficultyMode === "master") {
+        els.fingerHintBanner.innerHTML = `🔥 Master Mode (3x 💎): No key hints — type <strong>${keyName}</strong> cleanly! (${masterHearts} ❤️ left)`;
+      } else if (progress.difficultyMode === "challenge") {
+        els.fingerHintBanner.innerHTML = `🧠 Challenge Mode (2x 💎): Find <strong>${keyName}</strong>${shiftNeeded ? ` (Hold <strong>⇧ ${shiftHand}</strong>!)` : ""} from memory!`;
+      } else if (shiftNeeded) {
+        els.fingerHintBanner.innerHTML = `Hold <strong>⇧ ${shiftHand}</strong> + tap <strong>${keyName}</strong> with your <strong>${fingerName}</strong>!`;
+      } else {
+        els.fingerHintBanner.innerHTML = `Press <strong>${keyName}</strong> with your <strong>${fingerName}</strong>!`;
+      }
     } else {
       els.fingerHintBanner.innerHTML = `Awesome! <strong>All done!</strong> ✨`;
     }
@@ -799,8 +873,7 @@
 
   function announceCurrentItem() {
     const item = getCurrentItem();
-    if (!item) return;
-    if (item.speak) MagicSound.speak(item.speak);
+    if (item && item.speak) MagicSound.speak(item.speak);
   }
 
   function animatePet(className) {
@@ -809,24 +882,51 @@
     els.playPet.classList.add(className);
   }
 
+  function triggerMasterRetry() {
+    stopLessonTimers();
+    lessonLocked = true;
+    modalMode = "master-retry";
+    saveProgress();
+    syncSettingsUI();
+
+    els.celTitle.textContent = `❤️ Out of Hearts in Master Mode!`;
+    els.celStars.textContent = "🤍🤍🤍";
+    els.celMessage.textContent = `Master Mode is super tough! You still kept every gem you earned — want to try again?`;
+    els.celGemReward.textContent = `+${sessionGems} 💎 Gems Kept!`;
+    els.celStickerUnlock.classList.add("hidden");
+    els.celStat1Label.textContent = "Words Done";
+    els.celStat2Label.textContent = "Speed";
+    els.celAccuracy.textContent = `${itemIndex} / ${activeItems.length}`;
+    els.celStreak.textContent = `${updateWpmUI()} WPM`;
+    els.btnCelReplay.textContent = "🔥 Retry Master Mode";
+    els.btnCelNext.textContent = "🧠 Switch to Challenge 2x";
+    els.celModal.classList.remove("hidden");
+  }
+
   function handleLessonKey(rawKey) {
     if (lessonLocked || !activeLevel) return;
     const expected = getExpectedChar();
     if (!expected) return;
+    if (rawKey.length !== 1) return;
 
-    const pressed = rawKey === " " ? " " : rawKey.toUpperCase();
-    if (pressed.length !== 1) return;
+    if (!lessonStartTime) lessonStartTime = performance.now();
+
+    const isCaseSensitive = Boolean(activeLevel.caseSensitive);
+    const isMatch = isCaseSensitive
+      ? rawKey === expected
+      : rawKey.toUpperCase() === expected.toUpperCase();
 
     totalTyped += 1;
 
-    if (pressed === expected.toUpperCase()) {
+    if (isMatch) {
       totalCorrect += 1;
       streak += 1;
       if (streak > bestStreak) bestStreak = streak;
       els.streakCount.textContent = String(streak);
+      updateWpmUI();
       recordQuestMetric("bestStreakSession", streak, true);
 
-      MagicKeyboard.flashKey(els.keyboardContainer, pressed, "correct");
+      MagicKeyboard.flashKey(els.keyboardContainer, rawKey, "correct");
       MagicSound.playCorrect(streak - 1);
       animatePet("hop");
 
@@ -834,14 +934,15 @@
       const item = getCurrentItem();
 
       if (charIndex >= item.text.length) {
-        // Finished this word/item!
         lessonLocked = true;
         if (challengeHintTimer) clearTimeout(challengeHintTimer);
 
-        const wordGems = progress.challengeMode ? 4 : 2;
+        const diffMult = getDifficulty().mult;
+        const baseWordGems = item.text.length >= 16 ? 4 : item.text.length >= 7 ? 3 : 2;
+        const wordGems = baseWordGems * diffMult;
         sessionGems += wordGems;
         addGems(wordGems);
-        addXp(5);
+        addXp(item.text.length >= 16 ? 9 : 6);
         els.sessionGems.textContent = String(sessionGems);
         recordQuestMetric("wordsTyped", 1);
 
@@ -883,16 +984,9 @@
     } else {
       streak = 0;
       els.streakCount.textContent = "0";
-      MagicKeyboard.flashKey(els.keyboardContainer, pressed, "wrong");
+      MagicKeyboard.flashKey(els.keyboardContainer, rawKey, "wrong");
       MagicSound.playWrong();
       animatePet("wiggle");
-
-      // In Challenge Mode, immediately reveal helpful glow on a wrong tap so she isn't stuck!
-      if (progress.challengeMode && !challengeHintRevealed) {
-        challengeHintRevealed = true;
-        MagicKeyboard.highlightTarget(els.keyboardContainer, expected);
-        MagicKeyboard.highlightFinger(els.handsContainer, expected);
-      }
 
       const currentEl = els.promptDisplay.querySelector(".prompt-char.current");
       if (currentEl) {
@@ -900,7 +994,32 @@
         void currentEl.offsetWidth;
         currentEl.classList.add("wrong-shake");
       }
-      els.petBubble.textContent = GENTLE_TRY_MESSAGES[totalTyped % GENTLE_TRY_MESSAGES.length];
+
+      // Helpful Shift coaching if letter was right but wrong case!
+      if (isCaseSensitive && rawKey.toUpperCase() === expected.toUpperCase()) {
+        els.petBubble.textContent = /^[A-Z]$/.test(expected)
+          ? `Almost! Hold ⇧ SHIFT for Capital "${expected}"!`
+          : `Oops! Let go of Shift for lowercase "${expected}"!`;
+      } else {
+        els.petBubble.textContent = GENTLE_TRY_MESSAGES[totalTyped % GENTLE_TRY_MESSAGES.length];
+      }
+
+      if (progress.difficultyMode === "challenge" && !challengeHintRevealed) {
+        challengeHintRevealed = true;
+        MagicKeyboard.highlightTarget(els.keyboardContainer, expected, isCaseSensitive);
+        MagicKeyboard.highlightFinger(els.handsContainer, expected, isCaseSensitive);
+      }
+
+      if (progress.difficultyMode === "master") {
+        masterHearts -= 1;
+        updateHeartsUI();
+        if (masterHearts <= 0) {
+          setTimeout(triggerMasterRetry, 260);
+          return;
+        }
+        els.petBubble.textContent = `Careful! ${masterHearts} ${masterHearts === 1 ? "heart" : "hearts"} left in Master Mode! ❤️`;
+        renderCurrentPrompt();
+      }
     }
   }
 
@@ -909,6 +1028,7 @@
     lessonLocked = true;
     modalMode = "lesson";
 
+    const wpm = updateWpmUI();
     const accuracy = totalTyped > 0 ? Math.round((totalCorrect / totalTyped) * 100) : 100;
     let earnedStars = 1;
     if (accuracy >= 92 && !bossBoostUsed) earnedStars = 3;
@@ -918,22 +1038,27 @@
     if (earnedStars > prevStars) progress.stars[activeLevel.id] = earnedStars;
 
     const isBoss = activeLevel.mode === "boss";
-    let bonusGems = isBoss ? 35 : 15;
-    if (progress.challengeMode) {
-      bonusGems *= 2;
+    const diff = getDifficulty();
+    const baseBonus = isBoss ? (activeLevel.bossReward || 40) : activeLevel.caseSensitive ? 24 : 15;
+    const bonusGems = baseBonus * diff.mult;
+
+    if (progress.difficultyMode === "challenge" || progress.difficultyMode === "master") {
       progress.totalChallengeWins = (progress.totalChallengeWins || 0) + 1;
       recordQuestMetric("challengeLevels", 1);
     }
+    if (progress.difficultyMode === "master") {
+      progress.totalMasterWins = (progress.totalMasterWins || 0) + 1;
+      recordQuestMetric("masterLevels", 1);
+    }
     if (isBoss) {
       recordQuestMetric("bossesBeaten", 1);
-      progress.chests = (progress.chests || 0) + 1;
+      progress.chests = (progress.chests || 0) + (activeLevel.bossChests || 1);
     }
 
     addGems(bonusGems);
-    addXp(isBoss ? 50 : 25);
+    addXp((isBoss ? 60 : activeLevel.caseSensitive ? 40 : 25) * diff.mult);
     const totalWonGems = sessionGems + bonusGems;
 
-    // Check for newly unlocked stickers
     const totalStars = getTotalStars();
     let newlyUnlocked = null;
     MagicLevels.STICKERS.forEach((st) => {
@@ -955,15 +1080,15 @@
       : `Hooray! ${activeLevel.title} Done!`;
     els.celStars.textContent = "⭐".repeat(earnedStars) + "☆".repeat(3 - earnedStars);
     els.celMessage.textContent = isBoss
-      ? `${progress.petName} is cheering! Plus you won a FREE 🎁 Mystery Chest!`
+      ? `${progress.petName} is cheering! You won ${activeLevel.bossChests || 1} FREE 🎁 Mystery ${(activeLevel.bossChests || 1) > 1 ? "Chests" : "Chest"}!`
       : earnedStars === 3
       ? `${progress.petName} is so proud! Three sparkling stars!`
       : `Wonderful job! ${progress.petName} loves your magic typing!`;
-    els.celGemReward.textContent = `+${totalWonGems} 💎 Magic Gems!${progress.challengeMode ? " (2x Challenge!)" : ""}`;
+    els.celGemReward.textContent = `+${totalWonGems} 💎 Magic Gems!${diff.mult > 1 ? ` (${diff.mult}x ${diff.label}!)` : ""}`;
     els.celStat1Label.textContent = "Accuracy";
-    els.celStat2Label.textContent = "Best Streak";
+    els.celStat2Label.textContent = wpm > 0 ? "Speed" : "Best Streak";
     els.celAccuracy.textContent = `${accuracy}%`;
-    els.celStreak.textContent = String(bestStreak);
+    els.celStreak.textContent = wpm > 0 ? `${wpm} WPM` : String(bestStreak);
 
     if (newlyUnlocked) {
       els.celStickerIcon.textContent = newlyUnlocked.icon;
@@ -971,25 +1096,27 @@
       els.celStickerUnlock.classList.remove("hidden");
     } else if (isBoss) {
       els.celStickerIcon.textContent = "🎁";
-      els.celStickerName.textContent = "Free Mystery Chest Ready!";
+      els.celStickerName.textContent =
+        (activeLevel.bossChests || 1) > 1 ? "2 Free Mystery Chests Ready!" : "Free Mystery Chest Ready!";
       els.celStickerUnlock.classList.remove("hidden");
     } else {
       els.celStickerUnlock.classList.add("hidden");
     }
 
     const nextLvl = MagicLevels.getNextLevel(activeLevel.id);
-    els.btnCelReplay.textContent = "🔁 Play Again (New Words!)";
+    els.btnCelReplay.textContent = "🔁 Play Again";
     els.btnCelNext.textContent = nextLvl ? `Next: ${nextLvl.title} ➡` : "Open Boutique 👑";
     els.celModal.classList.remove("hidden");
   }
 
-  // ---------- UNICORN DASH RACING MODE ----------
+  // ---------- UNICORN DASH RACING MODE (WITH ULTRA RIVAL + STREAK ESCALATION) ----------
   function getRacePool() {
     if (raceDeck === "mix") {
       return [
         ...MagicLevels.RACE_DECKS.animals,
         ...MagicLevels.RACE_DECKS.magic,
         ...MagicLevels.RACE_DECKS.treats,
+        ...MagicLevels.RACE_DECKS.hard,
       ];
     }
     return MagicLevels.RACE_DECKS[raceDeck] || MagicLevels.RACE_DECKS.animals;
@@ -998,7 +1125,8 @@
   function updateRaceRivalUI() {
     const rival = RACE_RIVALS[raceSpeed] || RACE_RIVALS.easy;
     els.raceRivalToken.textContent = rival.emoji;
-    els.rivalNameTag.textContent = rival.name.toUpperCase();
+    els.rivalNameTag.textContent = `${rival.name.toUpperCase()} Lv${raceStreakLevel}`;
+    els.raceLevel.textContent = String(raceStreakLevel);
   }
 
   function startRace() {
@@ -1006,7 +1134,7 @@
     raceRunning = true;
     racePlayerPct = 0;
     raceRivalPct = 0;
-    raceWords = MagicLevels.sampleItems(getRacePool(), 16);
+    raceWords = MagicLevels.sampleItems(getRacePool(), 18);
     raceWordIdx = 0;
     raceCharIdx = 0;
     raceWordsTyped = 0;
@@ -1014,7 +1142,7 @@
     updateRaceRivalUI();
     els.celModal.classList.add("hidden");
     els.btnRaceStart.textContent = "⏹ Stop Race";
-    els.raceStatusBanner.innerHTML = `GO!! Type each word to give <strong>${progress.petName}</strong> a Rainbow Turbo Boost! 🌈`;
+    els.raceStatusBanner.innerHTML = `DASH LEVEL ${raceStreakLevel}! Type fast to give <strong>${progress.petName}</strong> a Rainbow Turbo Boost! 🌈`;
 
     updateRacePositions();
     renderRacePrompt();
@@ -1052,6 +1180,7 @@
       const ch = wordObj.text[i];
       const span = document.createElement("span");
       span.className = "prompt-char";
+      if (wordObj.text.length >= 8) span.classList.add("sentence-char");
       if (i < raceCharIdx) span.classList.add("done");
       if (i === raceCharIdx) span.classList.add("current");
       span.textContent = formatDisplayChar(ch);
@@ -1059,7 +1188,8 @@
     }
 
     const expected = wordObj.text[raceCharIdx];
-    MagicKeyboard.highlightTarget(els.raceKbMini, progress.challengeMode ? null : expected);
+    const showHint = progress.difficultyMode === "guided";
+    MagicKeyboard.highlightTarget(els.raceKbMini, showHint ? expected : null);
   }
 
   function handleRaceKey(rawKey) {
@@ -1074,13 +1204,13 @@
       MagicSound.playCorrect(raceCharIdx);
       MagicKeyboard.flashKey(els.raceKbMini, pressed, "correct");
       raceCharIdx += 1;
-      racePlayerPct = Math.min(100, racePlayerPct + 2.4);
+      racePlayerPct = Math.min(100, racePlayerPct + 2.3);
 
       if (raceCharIdx >= wordObj.text.length) {
-        // Turbo Boost for completing a full word!
         raceWordsTyped += 1;
         recordQuestMetric("wordsTyped", 1);
-        racePlayerPct = Math.min(100, racePlayerPct + 7.5);
+        const wordBoost = wordObj.text.length >= 8 ? 10.5 : 7.5;
+        racePlayerPct = Math.min(100, racePlayerPct + wordBoost);
         MagicSound.playTurboBoost();
 
         els.racePlayerToken.classList.add("boost");
@@ -1099,7 +1229,9 @@
     } else {
       MagicSound.playWrong();
       MagicKeyboard.flashKey(els.raceKbMini, pressed, "wrong");
-      MagicKeyboard.highlightTarget(els.raceKbMini, expected);
+      if (progress.difficultyMode !== "master") {
+        MagicKeyboard.highlightTarget(els.raceKbMini, expected);
+      }
     }
   }
 
@@ -1109,7 +1241,8 @@
     lastRaceFrame = now;
 
     const rival = RACE_RIVALS[raceSpeed] || RACE_RIVALS.easy;
-    raceRivalPct = Math.min(100, raceRivalPct + rival.speedPerSec * dt);
+    const levelMult = 1 + (raceStreakLevel - 1) * 0.12;
+    raceRivalPct = Math.min(100, raceRivalPct + rival.speedPerSec * levelMult * dt);
     updateRacePositions();
 
     if (raceRivalPct >= 100) {
@@ -1123,16 +1256,20 @@
     stopRace();
     modalMode = "race";
     const rival = RACE_RIVALS[raceSpeed] || RACE_RIVALS.easy;
-    const gemsWon = playerWon ? rival.reward : 10;
+    const streakBonus = (raceStreakLevel - 1) * 10;
+    const deckBonus = raceDeck === "hard" ? 15 : 0;
+    const gemsWon = playerWon ? rival.reward + streakBonus + deckBonus : 10;
 
     if (playerWon) {
       progress.totalRaceWins = (progress.totalRaceWins || 0) + 1;
+      raceStreakLevel += 1;
       recordQuestMetric("racesWon", 1);
-      addXp(35);
+      addXp(35 + streakBonus);
       MagicSound.playWinFanfare();
-      MagicSound.speak(`Woohoo! ${progress.petName} won the race!`);
+      MagicSound.speak(`Woohoo! ${progress.petName} won! Next race is Level ${raceStreakLevel}!`);
       launchConfetti(120);
     } else {
+      raceStreakLevel = 1;
       addXp(15);
       MagicSound.playWordDone();
       MagicSound.speak(`Good race! ${rival.name} was fast! Try again!`);
@@ -1141,40 +1278,53 @@
     addGems(gemsWon);
     saveProgress();
     syncSettingsUI();
+    updateRaceRivalUI();
 
     els.celTitle.textContent = playerWon
-      ? `🏆 ${progress.petName} Won the Race!`
+      ? `🏆 ${progress.petName} Won! (Dash Lv ${raceStreakLevel} Unlocked!)`
       : `🌈 Great Race! So Close!`;
     els.celStars.textContent = playerWon ? "🏆⭐⭐" : "⭐🌈⭐";
     els.celMessage.textContent = playerWon
-      ? `You zoomed past ${rival.emoji} ${rival.name} to the finish line!`
+      ? `You zoomed past ${rival.emoji} ${rival.name}! Next race gets even faster with bigger gem prizes!`
       : `${rival.emoji} ${rival.name} reached the flag first — try again for the trophy!`;
     els.celGemReward.textContent = `+${gemsWon} 💎 Magic Gems!`;
     els.celStickerUnlock.classList.add("hidden");
     els.celStat1Label.textContent = "Words Typed";
-    els.celStat2Label.textContent = "Rival";
+    els.celStat2Label.textContent = "Next Dash Lv";
     els.celAccuracy.textContent = String(raceWordsTyped);
-    els.celStreak.textContent = `${rival.emoji} ${rival.name}`;
-    els.btnCelReplay.textContent = "🏁 Race Again!";
+    els.celStreak.textContent = `Lv ${raceStreakLevel}`;
+    els.btnCelReplay.textContent = playerWon ? `🏁 Race Level ${raceStreakLevel}!` : "🏁 Race Again!";
     els.btnCelNext.textContent = "Open Boutique 👑";
     els.celModal.classList.remove("hidden");
   }
 
-  // ---------- UPGRADED BALLOON POP ARCADE ----------
+  // ---------- ESCALATING BALLOON POP WAVES ----------
+  const HARD_BALLOON_WORDS = [
+    "UNICORN", "RAINBOW", "PRINCESS", "CUPCAKE", "BUTTERFLY", "CHOCOLATE",
+    "DIAMOND", "ADVENTURE", "STRAWBERRY", "SUNFLOWER", "DRAGONFLY", "SPARKLING",
+    "WATERMELON", "PINEAPPLE", "WONDERFUL", "TREASURE", "STARLIGHT", "CASTLE",
+  ];
+
+  const NORMAL_BALLOON_WORDS = [
+    "CAT", "DOG", "SUN", "STAR", "CAKE", "PINK", "PONY", "FROG", "DUCK",
+    "BEAR", "FISH", "BIRD", "MOON", "ROSE", "LOVE", "MAGIC", "BUNNY", "ZOO",
+  ];
+
   function getBalloonPool() {
     if (balloonSet === "home") return "ASDFGHJKL".split("");
     if (balloonSet === "numbers") return "123456789".split("");
+    if (balloonSet === "hard") return HARD_BALLOON_WORDS;
     if (balloonSet === "words") {
-      return [
-        "CAT", "DOG", "SUN", "STAR", "CAKE", "PINK", "PONY", "FROG", "DUCK",
-        "BEAR", "FISH", "BIRD", "MOON", "ROSE", "LOVE", "MAGIC", "BUNNY", "ZOO",
-      ];
+      return balloonWave >= 3
+        ? NORMAL_BALLOON_WORDS.concat(HARD_BALLOON_WORDS.slice(0, 8))
+        : NORMAL_BALLOON_WORDS;
     }
     return "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   }
 
   function updateBalloonComboUI() {
     els.balloonCombo.textContent = String(balloonCombo);
+    els.balloonWave.textContent = String(balloonWave);
     const isFever = balloonCombo >= 5;
     els.balloonComboPill.classList.toggle("fever", isFever);
     els.balloonSky.classList.toggle("fever-sky", isFever);
@@ -1184,6 +1334,7 @@
   function startBalloons() {
     balloonRunning = true;
     balloonScore = 0;
+    balloonWave = 1;
     balloonCombo = 0;
     balloonSlowUntil = 0;
     balloons = [];
@@ -1221,8 +1372,8 @@
       bObj.el.textContent = (bObj.isGold ? "⭐" : "") + formatDisplayChar(bObj.text);
       return;
     }
-    const donePart = bObj.text.slice(0, bObj.typed).split("").map(formatDisplayChar).join("");
-    const restPart = bObj.text.slice(bObj.typed).split("").map(formatDisplayChar).join("");
+    const donePart = bObj.text.slice(0, bObj.typed).split("").map((c) => formatDisplayChar(c)).join("");
+    const restPart = bObj.text.slice(bObj.typed).split("").map((c) => formatDisplayChar(c)).join("");
     bObj.el.innerHTML = `${bObj.isGold ? "⭐" : ""}<span class="b-done">${donePart}</span><span>${restPart}</span>`;
   }
 
@@ -1237,12 +1388,14 @@
     const isWord = text.length > 1;
     const isGold = Math.random() < 0.18;
     const skyWidth = els.balloonSky.clientWidth || 700;
-    const x = 36 + Math.random() * Math.max(120, skyWidth - (isWord ? 180 : 130));
+    const x = 36 + Math.random() * Math.max(120, skyWidth - (isWord ? 210 : 130));
     const y = (els.balloonSky.clientHeight || 360) + 10;
 
     let baseSpeed = balloonSpeed === "slow" ? 34 : balloonSpeed === "medium" ? 56 : 78;
-    if (isWord) baseSpeed *= 0.72; // extra gentle for multi-letter word balloons!
-    const speed = baseSpeed + Math.random() * 12;
+    // Escalate speed with every Wave!
+    const waveSpeedBoost = 1 + (balloonWave - 1) * 0.14;
+    if (isWord) baseSpeed *= text.length >= 7 ? 0.6 : 0.72;
+    const speed = baseSpeed * waveSpeedBoost + Math.random() * 12;
     const color = BALLOON_COLORS[balloonIdCounter % BALLOON_COLORS.length];
 
     const el = document.createElement("div");
@@ -1278,7 +1431,8 @@
     const locked = balloons.find((b) => b.id === lockedBalloonId);
     const target = locked || balloons.reduce((best, cur) => (cur.y < best.y ? cur : best), balloons[0]);
     const nextChar = target.text[target.typed];
-    MagicKeyboard.highlightTarget(els.balloonKbMini, progress.challengeMode ? null : nextChar);
+    const showHint = progress.difficultyMode === "guided";
+    MagicKeyboard.highlightTarget(els.balloonKbMini, showHint ? nextChar : null);
   }
 
   function popBalloon(bObj) {
@@ -1289,9 +1443,19 @@
 
     balloonScore += 1;
     balloonCombo += 1;
+    const newWave = 1 + Math.floor(balloonScore / 8);
+    if (newWave > balloonWave) {
+      balloonWave = newWave;
+      recordQuestMetric("bestBalloonWave", balloonWave, true);
+      MagicSound.playTurboBoost();
+      launchConfetti(45);
+      MagicSound.speak(`Wave ${balloonWave}! Balloons are getting faster!`);
+    }
+
     const isFever = balloonCombo >= 5;
-    let gemGain = bObj.isGold ? 5 : bObj.text.length > 1 ? 2 : 1;
+    let gemGain = bObj.isGold ? 5 : bObj.text.length >= 7 ? 4 : bObj.text.length > 1 ? 2 : 1;
     if (isFever) gemGain *= 2;
+    if (balloonWave >= 3) gemGain += 1;
 
     if (bObj.isGold) {
       balloonSlowUntil = performance.now() + 3500;
@@ -1320,11 +1484,6 @@
       progress.bestBalloons = balloonScore;
     }
     saveProgress();
-
-    if (balloonScore % 10 === 0) {
-      launchConfetti(45);
-      MagicSound.speak(`Awesome! ${balloonScore} balloons popped!`);
-    }
     highlightNextBalloonKey();
   }
 
@@ -1333,7 +1492,6 @@
     const key = rawKey.toUpperCase();
     if (key.length !== 1) return;
 
-    // If locked onto a word balloon, continue typing it
     if (lockedBalloonId !== null) {
       const locked = balloons.find((b) => b.id === lockedBalloonId);
       if (locked) {
@@ -1384,9 +1542,9 @@
     lastBalloonFrame = now;
 
     const slowMult = now < balloonSlowUntil ? 0.45 : 1;
-    const maxBalloons = balloonSet === "words" ? 4 : 6;
-    const spawnInterval =
-      balloonSpeed === "slow" ? 2.2 : balloonSpeed === "medium" ? 1.45 : 1.05;
+    const maxBalloons = balloonSet === "words" || balloonSet === "hard" ? Math.min(6, 3 + balloonWave) : Math.min(8, 5 + balloonWave);
+    const baseInterval = balloonSpeed === "slow" ? 2.2 : balloonSpeed === "medium" ? 1.45 : 1.05;
+    const spawnInterval = Math.max(0.65, baseInterval / (1 + (balloonWave - 1) * 0.12));
 
     balloonSpawnTimer += dt;
     if (balloonSpawnTimer >= spawnInterval && balloons.length < maxBalloons) {
@@ -1428,7 +1586,7 @@
       const span = document.createElement("span");
       span.className = "studio-letter";
       span.style.color = STUDIO_COLORS[i % STUDIO_COLORS.length];
-      span.textContent = ch === " " ? "\u00A0\u00A0" : formatDisplayChar(ch);
+      span.textContent = ch === " " ? "\u00A0\u00A0" : ch;
       els.studioOutput.appendChild(span);
     }
   }
@@ -1447,27 +1605,26 @@
       if (studioText.trim()) MagicSound.speak(studioText.trim());
       return;
     }
-    if (rawKey.length !== 1 || !/^[a-zA-Z0-9 ;,.]$/.test(rawKey)) return;
+    if (rawKey.length !== 1 || !/^[a-zA-Z0-9 ;,.'!?/]$/.test(rawKey)) return;
 
-    if (studioText.length < 60) {
-      studioText += rawKey.toUpperCase();
+    if (studioText.length < 70) {
+      studioText += rawKey;
       renderStudioBoard();
     }
 
-    const ch = rawKey === " " ? " " : rawKey.toUpperCase();
-    MagicKeyboard.flashKey(els.studioKeyboard, ch, "correct");
-    MagicKeyboard.highlightTarget(els.studioKeyboard, ch);
-    MagicKeyboard.highlightFinger(els.studioHands, ch);
+    MagicKeyboard.flashKey(els.studioKeyboard, rawKey, "correct");
+    MagicKeyboard.highlightTarget(els.studioKeyboard, rawKey, true);
+    MagicKeyboard.highlightFinger(els.studioHands, rawKey, true);
     MagicSound.playCorrect(studioText.length);
 
-    const finger = MagicKeyboard.getFingerInfo(ch);
-    const keyLabel = ch === " " ? "SPACE" : formatDisplayChar(ch);
+    const finger = MagicKeyboard.getFingerInfo(rawKey);
+    const keyLabel = rawKey === " " ? "SPACE" : rawKey;
     els.studioLastKey.textContent = finger
       ? `You pressed "${keyLabel}" — ${finger.name}! ✨`
       : `You pressed "${keyLabel}"! ✨`;
 
-    if (ch === " ") MagicSound.speak("space");
-    else if (/^[A-Z0-9]$/.test(ch)) MagicSound.speak(ch.toLowerCase());
+    if (rawKey === " ") MagicSound.speak("space");
+    else if (/^[a-zA-Z0-9]$/.test(rawKey)) MagicSound.speak(rawKey.toLowerCase());
   }
 
   // ---------- BOUTIQUE & STICKER BOOK ----------
@@ -1607,7 +1764,6 @@
       return;
     }
 
-    // Open chest!
     chestOpened = true;
     els.chestTapBtn.classList.add("hidden");
     els.chestTapsDots.classList.add("hidden");
@@ -1631,7 +1787,7 @@
       els.chestPrizeDesc.textContent = "Your buddy is already wearing your brand new surprise!";
       MagicSound.speak(`Wow! You unlocked ${prize.name}!`);
     } else {
-      const jackpot = 45 + Math.floor(Math.random() * 20);
+      const jackpot = 45 + Math.floor(Math.random() * 25);
       addGems(jackpot);
       els.chestPrizeIcon.textContent = "💎";
       els.chestPrizeName.textContent = `+${jackpot} Magic Gems Jackpot!`;
@@ -1705,7 +1861,9 @@
       (currentView === "race" && raceRunning) ||
       (currentView === "balloon" && balloonRunning)
     ) {
-      if (e.key === " " || e.key === "Backspace") e.preventDefault();
+      if (e.key === " " || e.key === "Backspace" || e.key === "'" || e.key === "/") {
+        e.preventDefault();
+      }
     }
 
     if (!els.chestModal.classList.contains("hidden")) {
@@ -1745,14 +1903,17 @@
     els.btnOpenRace.addEventListener("click", () => switchView("race"));
     els.btnOpenBoutique.addEventListener("click", () => switchView("rewards"));
 
+    // Cycle 3-tier difficulty: Guided -> Challenge 2x -> Master 3x
     els.btnChallenge.addEventListener("click", () => {
-      progress.challengeMode = !progress.challengeMode;
+      const order = ["guided", "challenge", "master"];
+      const nextIdx = (order.indexOf(progress.difficultyMode) + 1) % order.length;
+      progress.difficultyMode = order[nextIdx];
       saveProgress();
       syncSettingsUI();
-      MagicSound.playCorrect(progress.challengeMode ? 4 : 1);
-      if (progress.challengeMode) {
-        MagicSound.speak("Challenge mode on! Double gems!");
-      }
+      MagicSound.playCorrect(nextIdx * 2 + 1);
+      if (progress.difficultyMode === "challenge") MagicSound.speak("Challenge mode! Double gems!");
+      else if (progress.difficultyMode === "master") MagicSound.speak("Master mode! Triple gems and three hearts!");
+      else MagicSound.speak("Guided mode!");
     });
 
     els.btnCase.addEventListener("click", () => {
@@ -1780,7 +1941,6 @@
       syncSettingsUI();
     });
 
-    // Celebration modal actions
     els.btnCelReplay.addEventListener("click", () => {
       els.celModal.classList.add("hidden");
       if (modalMode === "race") startRace();
@@ -1789,6 +1949,13 @@
 
     els.btnCelNext.addEventListener("click", () => {
       els.celModal.classList.add("hidden");
+      if (modalMode === "master-retry") {
+        progress.difficultyMode = "challenge";
+        saveProgress();
+        syncSettingsUI();
+        if (activeLevel) startLevel(activeLevel.id);
+        return;
+      }
       if (modalMode === "race") {
         switchView("rewards");
         return;

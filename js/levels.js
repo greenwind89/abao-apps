@@ -1,6 +1,5 @@
-// Rich, non-repetitive curriculum + Boss Battles + Mystery Picture levels + Quests + Dress-Up Boutique
+// Escalating 7-World Curriculum (28 Levels!) + Shift/Capitals + Punctuation + Galactic Speed + Prestige Boutique
 window.MagicLevels = (() => {
-  // Helper to shuffle a copy and take N items so replaying levels always feels fresh!
   function sampleItems(pool, count) {
     const copy = pool.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -10,13 +9,12 @@ window.MagicLevels = (() => {
     return copy.slice(0, Math.min(count, copy.length));
   }
 
-  // Each level can define `intro` (2-3 quick warmups) + `pool` (larger bank sampled & shuffled each play!)
-  // Modes: "standard" | "mystery" (guess picture word!) | "boss" (timed/meter fun boss challenge!)
   const WORLDS = [
     {
       id: "home-row",
       name: "World 1: Home Row Meadow",
       icon: "🌸",
+      tier: "Starter",
       desc: "Feel the tiny bumps on F & J, then unlock real words and wake the Sleepy Dragon!",
       keysTag: "A S D F G H J K L",
       levels: [
@@ -77,7 +75,7 @@ window.MagicLevels = (() => {
           emoji: "🔍",
           keysLabel: "Picture Puzzle!",
           mode: "mystery",
-          tip: "Look at the picture and type its word! Bonus gems if you spot the keys!",
+          tip: "Look at the picture and type its word!",
           count: 7,
           pool: [
             { text: "DAD", emoji: "👨", speak: "dad" },
@@ -102,7 +100,8 @@ window.MagicLevels = (() => {
           bossName: "Sleepy Dragon",
           bossAction: "Wake up the Sleepy Dragon with your magic words!",
           bossTimerSec: 55,
-          tip: "Type each word to send sparkles and wake up the friendly Sleepy Dragon!",
+          bossReward: 35,
+          tip: "Type each word to send sparkles and wake up the Sleepy Dragon!",
           count: 8,
           pool: [
             { text: "DAD", emoji: "✨", speak: "dad" },
@@ -123,6 +122,7 @@ window.MagicLevels = (() => {
       id: "top-row",
       name: "World 2: Starlight Top Row",
       icon: "⭐",
+      tier: "Easy",
       desc: "Reach up toward the stars for adorable animals, sweet treats, and fairy magic!",
       keysTag: "Q W E R T Y U I O P",
       levels: [
@@ -207,7 +207,8 @@ window.MagicLevels = (() => {
           bossEmoji: "🌠",
           bossName: "Wish Comet",
           bossAction: "Fill the Wish Comet with starlight before it zooms away!",
-          bossTimerSec: 60,
+          bossTimerSec: 55,
+          bossReward: 40,
           tip: "Fast magic fingers! Type each word to power up the Wish Comet!",
           count: 8,
           pool: [
@@ -229,6 +230,7 @@ window.MagicLevels = (() => {
       id: "bottom-row",
       name: "World 3: Rainbow Garden",
       icon: "🌈",
+      tier: "Medium",
       desc: "Unlock Z, X, C, V, B, N & M to type unicorns, cupcakes, rainbows, and castles!",
       keysTag: "Z X C V B N M",
       levels: [
@@ -314,7 +316,8 @@ window.MagicLevels = (() => {
           bossEmoji: "🌈",
           bossName: "Rainbow Builder",
           bossAction: "Paint all 8 colors of the Magic Rainbow Bridge!",
-          bossTimerSec: 65,
+          bossTimerSec: 60,
+          bossReward: 45,
           tip: "Type each magic word to paint the giant Rainbow Bridge!",
           count: 8,
           pool: [
@@ -336,7 +339,8 @@ window.MagicLevels = (() => {
       id: "superstar",
       name: "World 4: Keyboard Superstar",
       icon: "👑",
-      desc: "Master the A–Z song, birthday numbers, funny sentences, and the Grand Crown Boss!",
+      tier: "Tricky",
+      desc: "Master the A–Z song, birthday numbers, funny sentences, and the Crown Party Boss!",
       keysTag: "A–Z  0–9  SPACE",
       levels: [
         {
@@ -405,15 +409,16 @@ window.MagicLevels = (() => {
         {
           id: "w4-boss",
           num: 16,
-          title: "FINAL BOSS: Crown Party!",
+          title: "BOSS: Crown Party!",
           emoji: "👑",
-          keysLabel: "Grand Finale • +60 💎",
+          keysLabel: "World 4 Boss • +55 💎",
           mode: "boss",
           bossEmoji: "👑",
           bossName: "Royal Crown Party",
-          bossAction: "Type the party invitations to unlock the Grand Unicorn Crown!",
-          bossTimerSec: 80,
-          tip: "You are a Keyboard Superstar! Type these fun phrases for the Grand Finale!",
+          bossAction: "Type the party invitations before the balloons float away!",
+          bossTimerSec: 70,
+          bossReward: 55,
+          tip: "Type these fun phrases fast for the Royal Crown Party!",
           count: 7,
           pool: [
             { text: "I AM A STAR", emoji: "⭐", speak: "I am a star" },
@@ -428,9 +433,324 @@ window.MagicLevels = (() => {
         },
       ],
     },
+    // ============ NEW HARDER WORLDS (5, 6, 7) ============
+    {
+      id: "capital-castle",
+      name: "World 5: Capital Castle",
+      icon: "🏰",
+      tier: "Hard 🔥",
+      desc: "NEW SKILL! Hold the SHIFT key to type real Capital & lowercase letters together!",
+      keysTag: "⇧ SHIFT + Aa Bb Cc",
+      levels: [
+        {
+          id: "w5-1",
+          num: 17,
+          title: "Meet the Shift Key!",
+          emoji: "⬆️",
+          keysLabel: "Hold SHIFT for Capitals!",
+          mode: "standard",
+          caseSensitive: true,
+          tip: "Hold SHIFT with one pinky while tapping the Capital letter, then let go for lowercase!",
+          count: 8,
+          pool: [
+            { text: "Cat", emoji: "🐱", speak: "Cat" },
+            { text: "Dog", emoji: "🐶", speak: "Dog" },
+            { text: "Sun", emoji: "☀️", speak: "Sun" },
+            { text: "Star", emoji: "⭐", speak: "Star" },
+            { text: "Mom", emoji: "👩", speak: "Mom" },
+            { text: "Dad", emoji: "👨", speak: "Dad" },
+            { text: "Pink", emoji: "🎀", speak: "Pink" },
+            { text: "Pony", emoji: "🐴", speak: "Pony" },
+            { text: "Bear", emoji: "🧸", speak: "Bear" },
+            { text: "Cake", emoji: "🧁", speak: "Cake" },
+            { text: "Moon", emoji: "🌙", speak: "Moon" },
+            { text: "Frog", emoji: "🐸", speak: "Frog" },
+          ],
+        },
+        {
+          id: "w5-2",
+          num: 18,
+          title: "Magical Long Names",
+          emoji: "🦄",
+          keysLabel: "Big Words + Capitals",
+          mode: "standard",
+          caseSensitive: true,
+          tip: "Start every magical word with a proud Capital letter!",
+          count: 8,
+          pool: [
+            { text: "Sparkle", emoji: "✨", speak: "Sparkle" },
+            { text: "Unicorn", emoji: "🦄", speak: "Unicorn" },
+            { text: "Rainbow", emoji: "🌈", speak: "Rainbow" },
+            { text: "Princess", emoji: "👸", speak: "Princess" },
+            { text: "Cupcake", emoji: "🧁", speak: "Cupcake" },
+            { text: "Butterfly", emoji: "🦋", speak: "Butterfly" },
+            { text: "Mermaid", emoji: "🧜‍♀️", speak: "Mermaid" },
+            { text: "Diamond", emoji: "💎", speak: "Diamond" },
+            { text: "Sunflower", emoji: "🌻", speak: "Sunflower" },
+            { text: "Strawberry", emoji: "🍓", speak: "Strawberry" },
+            { text: "Dragonfly", emoji: "🪰", speak: "Dragonfly" },
+            { text: "Chocolate", emoji: "🍫", speak: "Chocolate" },
+          ],
+        },
+        {
+          id: "w5-3",
+          num: 19,
+          title: "Royal Sentences",
+          emoji: "📜",
+          keysLabel: "Real Capital Sentences",
+          mode: "standard",
+          caseSensitive: true,
+          tip: "Watch out for Capital letters at the start and on names!",
+          count: 7,
+          pool: [
+            { text: "My cat Luna is cute", emoji: "🐱", speak: "My cat Luna is cute" },
+            { text: "The sun is very bright", emoji: "☀️", speak: "The sun is very bright" },
+            { text: "Sparkle loves pink cake", emoji: "🦄🧁", speak: "Sparkle loves pink cake" },
+            { text: "Mochi the bunny can hop", emoji: "🐰", speak: "Mochi the bunny can hop" },
+            { text: "I see a big Rainbow", emoji: "🌈", speak: "I see a big Rainbow" },
+            { text: "Pip and Boba are friends", emoji: "🐼🦋", speak: "Pip and Boba are friends" },
+            { text: "The Fairy Queen can fly", emoji: "🧚👑", speak: "The Fairy Queen can fly" },
+            { text: "We went to the Magic Zoo", emoji: "🦓", speak: "We went to the Magic Zoo" },
+          ],
+        },
+        {
+          id: "w5-boss",
+          num: 20,
+          title: "BOSS: Frost Giant Tower!",
+          emoji: "❄️",
+          keysLabel: "Shift Boss • +70 💎",
+          mode: "boss",
+          caseSensitive: true,
+          bossEmoji: "⛄",
+          bossName: "Frost Giant",
+          bossAction: "Melt the Frost Giant's ice wall with perfect Capital letters!",
+          bossTimerSec: 65,
+          bossReward: 70,
+          tip: "Hold SHIFT for every Capital letter to melt the Frost Giant's ice!",
+          count: 8,
+          pool: [
+            { text: "Snow Princess", emoji: "❄️", speak: "Snow Princess" },
+            { text: "Ice Castle", emoji: "🏰", speak: "Ice Castle" },
+            { text: "Magic Sparkle", emoji: "✨", speak: "Magic Sparkle" },
+            { text: "Silver Unicorn", emoji: "🦄", speak: "Silver Unicorn" },
+            { text: "Golden Butterfly", emoji: "🦋", speak: "Golden Butterfly" },
+            { text: "Warm Cupcake", emoji: "🧁", speak: "Warm Cupcake" },
+            { text: "Sunny Rainbow", emoji: "🌈", speak: "Sunny Rainbow" },
+            { text: "Crystal Diamond", emoji: "💎", speak: "Crystal Diamond" },
+            { text: "Happy Bunny", emoji: "🐰", speak: "Happy Bunny" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "punctuation-palace",
+      name: "World 6: Punctuation Palace",
+      icon: "🔮",
+      tier: "Super Hard ⚡",
+      desc: "Master real punctuation: periods (.), commas (,), apostrophes ('), exclamations (!), and questions (?)!",
+      keysTag: ".  ,  '  !  ?",
+      levels: [
+        {
+          id: "w6-1",
+          num: 21,
+          title: "Excitement & Stops!",
+          emoji: "❗",
+          keysLabel: "Periods (.) & Exclamations (!)",
+          mode: "standard",
+          caseSensitive: true,
+          tip: "Use SHIFT + 1 for an exclamation mark (!), and tap dot (.) at the end!",
+          count: 7,
+          pool: [
+            { text: "Hi Mom!", emoji: "💖", speak: "Hi Mom!" },
+            { text: "We won!", emoji: "🏆", speak: "We won!" },
+            { text: "I did it!", emoji: "🎉", speak: "I did it!" },
+            { text: "Look at that star!", emoji: "⭐", speak: "Look at that star!" },
+            { text: "The pony is fast.", emoji: "🐴", speak: "The pony is fast." },
+            { text: "My cat loves milk.", emoji: "🐱🥛", speak: "My cat loves milk." },
+            { text: "Happy birthday!", emoji: "🎂", speak: "Happy birthday!" },
+            { text: "You are amazing!", emoji: "🌟", speak: "You are amazing!" },
+            { text: "The flower is pink.", emoji: "🌸", speak: "The flower is pink." },
+          ],
+        },
+        {
+          id: "w6-2",
+          num: 22,
+          title: "Curious Questions?",
+          emoji: "❓",
+          keysLabel: "Question Marks (?) & Commas (,)",
+          mode: "standard",
+          caseSensitive: true,
+          tip: "Hold SHIFT + / for a question mark (?) — you're typing like a real author!",
+          count: 7,
+          pool: [
+            { text: "Who is there?", emoji: "👀", speak: "Who is there?" },
+            { text: "Can dogs fly?", emoji: "🐶", speak: "Can dogs fly?" },
+            { text: "Where is my cat?", emoji: "🐱", speak: "Where is my cat?" },
+            { text: "Do you like cake?", emoji: "🧁", speak: "Do you like cake?" },
+            { text: "Yes, I love pizza!", emoji: "🍕", speak: "Yes, I love pizza!" },
+            { text: "Wait, what is that?", emoji: "🔍", speak: "Wait, what is that?" },
+            { text: "Can we play, Mom?", emoji: "🎈", speak: "Can we play, Mom?" },
+            { text: "How high can frogs jump?", emoji: "🐸", speak: "How high can frogs jump?" },
+          ],
+        },
+        {
+          id: "w6-3",
+          num: 23,
+          title: "Storybook Author",
+          emoji: "📚",
+          keysLabel: "Longer Full Sentences + '",
+          mode: "standard",
+          caseSensitive: true,
+          tip: "Type full storybook sentences with apostrophes ('), commas, and capitals!",
+          count: 6,
+          pool: [
+            { text: "It's a bright, sunny morning!", emoji: "☀️", speak: "It's a bright, sunny morning!" },
+            { text: "Luna's pony loves sweet apples.", emoji: "🐴🍎", speak: "Luna's pony loves sweet apples." },
+            { text: "Don't forget your magic wand!", emoji: "🪄", speak: "Don't forget your magic wand!" },
+            { text: "One day, a tiny fairy found a gem.", emoji: "🧚💎", speak: "One day, a tiny fairy found a gem." },
+            { text: "Can Sparkle's bunny jump to the moon?", emoji: "🐰🌙", speak: "Can Sparkle's bunny jump to the moon?" },
+            { text: "That's the biggest rainbow I've seen!", emoji: "🌈", speak: "That's the biggest rainbow I've seen!" },
+            { text: "Let's bake cupcakes, cookies, and pie!", emoji: "🧁🍪", speak: "Let's bake cupcakes, cookies, and pie!" },
+          ],
+        },
+        {
+          id: "w6-boss",
+          num: 24,
+          title: "BOSS: Wizard's Spellbook!",
+          emoji: "🔮",
+          keysLabel: "Punctuation Boss • +85 💎",
+          mode: "boss",
+          caseSensitive: true,
+          bossEmoji: "🧙‍♀️",
+          bossName: "Starlight Wizard",
+          bossAction: "Cast 7 exact magic spells with capitals and punctuation!",
+          bossTimerSec: 75,
+          bossReward: 85,
+          tip: "Every capital, comma, and exclamation point powers up the spell!",
+          count: 7,
+          pool: [
+            { text: "Abracadabra, sparkle now!", emoji: "🪄", speak: "Abracadabra, sparkle now!" },
+            { text: "Where did the dragon go?", emoji: "🐉", speak: "Where did the dragon go?" },
+            { text: "It's time for rainbow magic!", emoji: "🌈", speak: "It's time for rainbow magic!" },
+            { text: "Open the crystal castle gate!", emoji: "🏰", speak: "Open the crystal castle gate!" },
+            { text: "Can unicorns dance on clouds?", emoji: "🦄☁️", speak: "Can unicorns dance on clouds?" },
+            { text: "Zoom, flash, and twinkle bright!", emoji: "⭐", speak: "Zoom, flash, and twinkle bright!" },
+            { text: "You're a true typing wizard!", emoji: "🧙‍♀️", speak: "You're a true typing wizard!" },
+            { text: "Fly high, golden butterfly!", emoji: "🦋", speak: "Fly high, golden butterfly!" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "galactic-grandmaster",
+      name: "World 7: Galactic Grandmaster",
+      icon: "🚀",
+      tier: "ULTIMATE 👑",
+      desc: "The ultimate challenge! Fast long words, numbers mixed in sentences, mini-stories, and the Final Queen Boss!",
+      keysTag: "ALL KEYS • SPEED • STORIES",
+      levels: [
+        {
+          id: "w7-1",
+          num: 25,
+          title: "Number Story Sprint",
+          emoji: "🔢",
+          keysLabel: "Numbers + Capitals + Punctuation",
+          mode: "standard",
+          caseSensitive: true,
+          tip: "Jump smoothly from the number row to letters and punctuation!",
+          count: 6,
+          pool: [
+            { text: "I ate 3 pink cupcakes and 2 apples!", emoji: "🧁🍎", speak: "I ate 3 pink cupcakes and 2 apples!" },
+            { text: "There are 7 stars and 1 bright moon.", emoji: "⭐🌙", speak: "There are 7 stars and 1 bright moon." },
+            { text: "My 4 puppies chased 6 butterflies!", emoji: "🐶🦋", speak: "My 4 puppies chased 6 butterflies!" },
+            { text: "We need 10 balloons for the party!", emoji: "🎈", speak: "We need 10 balloons for the party!" },
+            { text: "Can you count 1, 2, 3, 4, 5?", emoji: "🖐️", speak: "Can you count 1, 2, 3, 4, 5?" },
+            { text: "The castle has 8 towers and 9 gems.", emoji: "🏰💎", speak: "The castle has 8 towers and 9 gems." },
+            { text: "At 6 o'clock, the show begins!", emoji: "⏰", speak: "At 6 o'clock, the show begins!" },
+          ],
+        },
+        {
+          id: "w7-2",
+          num: 26,
+          title: "Meteor Word Blitz",
+          emoji: "☄️",
+          keysLabel: "Tricky 8–11 Letter Words!",
+          mode: "boss",
+          bossEmoji: "☄️",
+          bossName: "Meteor Shower",
+          bossAction: "Blast 10 giant vocabulary meteors in 55 seconds!",
+          bossTimerSec: 55,
+          bossReward: 80,
+          tip: "Giant words incoming! Keep your fingers flying!",
+          count: 10,
+          pool: [
+            { text: "BUTTERFLY", emoji: "🦋", speak: "butterfly" },
+            { text: "ADVENTURE", emoji: "🗺️", speak: "adventure" },
+            { text: "CHOCOLATE", emoji: "🍫", speak: "chocolate" },
+            { text: "PINEAPPLE", emoji: "🍍", speak: "pineapple" },
+            { text: "STRAWBERRY", emoji: "🍓", speak: "strawberry" },
+            { text: "WATERMELON", emoji: "🍉", speak: "watermelon" },
+            { text: "TRAMPOLINE", emoji: "🤸", speak: "trampoline" },
+            { text: "PLAYGROUND", emoji: "🛝", speak: "playground" },
+            { text: "WONDERFUL", emoji: "🌟", speak: "wonderful" },
+            { text: "SUNFLOWER", emoji: "🌻", speak: "sunflower" },
+            { text: "DRAGONFLY", emoji: "✨", speak: "dragonfly" },
+            { text: "DANDELION", emoji: "🌼", speak: "dandelion" },
+            { text: "SPARKLING", emoji: "💎", speak: "sparkling" },
+            { text: "JELLYFISH", emoji: "🪼", speak: "jellyfish" },
+          ],
+        },
+        {
+          id: "w7-3",
+          num: 27,
+          title: "Enchanted Mini-Stories",
+          emoji: "🌌",
+          keysLabel: "Long Two-Sentence Stories!",
+          mode: "standard",
+          caseSensitive: true,
+          tip: "Real two-sentence stories! Take a breath and type smoothly!",
+          count: 5,
+          pool: [
+            { text: "Sparkle flew over the clouds. She saw 5 glowing stars!", emoji: "🦄⭐", speak: "Sparkle flew over the clouds. She saw 5 glowing stars!" },
+            { text: "Luna baked a huge strawberry cake. Everyone cheered!", emoji: "🐱🎂", speak: "Luna baked a huge strawberry cake. Everyone cheered!" },
+            { text: "Did you hear that? A friendly dragon knocked on the door!", emoji: "🐉🚪", speak: "Did you hear that? A friendly dragon knocked on the door!" },
+            { text: "Mochi hopped across the rainbow bridge. What a fun trip!", emoji: "🐰🌈", speak: "Mochi hopped across the rainbow bridge. What a fun trip!" },
+            { text: "The mermaid found a sparkling crown. It's full of magic!", emoji: "🧜‍♀️👑", speak: "The mermaid found a sparkling crown. It's full of magic!" },
+            { text: "Boba packed 3 apples and 4 cookies. Let's have a picnic!", emoji: "🐼🧺", speak: "Boba packed 3 apples and 4 cookies. Let's have a picnic!" },
+          ],
+        },
+        {
+          id: "w7-boss",
+          num: 28,
+          title: "FINAL BOSS: Galactic Queen!",
+          emoji: "👑",
+          keysLabel: "Ultimate Challenge • +120 💎 + 2 🎁",
+          mode: "boss",
+          caseSensitive: true,
+          bossEmoji: "🌌",
+          bossName: "Galactic Starlight Trial",
+          bossAction: "Conquer the Ultimate Keyboard Challenge for the Galactic Crown!",
+          bossTimerSec: 85,
+          bossReward: 120,
+          bossChests: 2,
+          tip: "Capitals, numbers, punctuation, and big words — show the galaxy your speed!",
+          count: 7,
+          pool: [
+            { text: "Blast off in 3, 2, 1!", emoji: "🚀", speak: "Blast off in 3, 2, 1!" },
+            { text: "Sparkle's unicorn jumped over 7 moons!", emoji: "🦄🌙", speak: "Sparkle's unicorn jumped over 7 moons!" },
+            { text: "Can a butterfly race a rainbow comet?", emoji: "🦋☄️", speak: "Can a butterfly race a rainbow comet?" },
+            { text: "Chocolate, strawberry, and pineapple cake!", emoji: "🍰", speak: "Chocolate, strawberry, and pineapple cake!" },
+            { text: "Watch out! Glowing meteors are zooming by!", emoji: "🌠", speak: "Watch out! Glowing meteors are zooming by!" },
+            { text: "It's an unforgettable keyboard adventure!", emoji: "⌨️✨", speak: "It's an unforgettable keyboard adventure!" },
+            { text: "Hooray! I'm the Galactic Keyboard Queen!", emoji: "👑", speak: "Hooray! I'm the Galactic Keyboard Queen!" },
+            { text: "100 sparkling diamonds shine in the sky.", emoji: "💎", speak: "100 sparkling diamonds shine in the sky." },
+          ],
+        },
+      ],
+    },
   ];
 
-  // Word decks for Unicorn Dash Racing & Balloon Word Mode (fresh & varied!)
+  // Word decks for Unicorn Dash Racing & Balloon Word Mode (now including Hard Words!)
   const RACE_DECKS = {
     animals: [
       { text: "CAT", emoji: "🐱" }, { text: "DOG", emoji: "🐶" }, { text: "PIG", emoji: "🐷" },
@@ -455,18 +775,28 @@ window.MagicLevels = (() => {
       { text: "CANDY", emoji: "🍬" }, { text: "DONUT", emoji: "🍩" }, { text: "BERRY", emoji: "🍓" },
       { text: "MANGO", emoji: "🥭" }, { text: "PEACH", emoji: "🍑" }, { text: "COOKIE", emoji: "🍪" },
     ],
+    hard: [
+      { text: "BUTTERFLY", emoji: "🦋" }, { text: "STRAWBERRY", emoji: "🍓" }, { text: "CHOCOLATE", emoji: "🍫" },
+      { text: "ADVENTURE", emoji: "🗺️" }, { text: "WATERMELON", emoji: "🍉" }, { text: "SUNFLOWER", emoji: "🌻" },
+      { text: "PINEAPPLE", emoji: "🍍" }, { text: "TRAMPOLINE", emoji: "🤸" }, { text: "PLAYGROUND", emoji: "🛝" },
+      { text: "SPARKLING", emoji: "✨" }, { text: "DRAGONFLY", emoji: "🐉" }, { text: "WONDERFUL", emoji: "🌟" },
+      { text: "JELLYFISH", emoji: "🪼" }, { text: "DANDELION", emoji: "🌼" }, { text: "PRINCESS", emoji: "👸" },
+      { text: "TREASURE", emoji: "💎" }, { text: "STARLIGHT", emoji: "🌠" }, { text: "MOONBEAM", emoji: "🌙" },
+    ],
   };
 
-  // Buddy Dress-Up Boutique Catalog (buy with earned Magic Gems!)
+  // Boutique Catalog (including Prestige high-gem items for hard-mode grinders!)
   const SHOP_ITEMS = [
     // Hats & Crowns
     { id: "hat-none", slot: "hat", icon: "🚫", name: "No Hat", price: 0, free: true },
     { id: "hat-bow", slot: "hat", icon: "🎀", name: "Pink Bow", price: 20 },
     { id: "hat-flower", slot: "hat", icon: "🌸", name: "Flower Crown", price: 30 },
-    { id: "hat-crown", slot: "hat", icon: "👑", name: "Princess Crown", price: 45 },
     { id: "hat-party", slot: "hat", icon: "🎉", name: "Party Hat", price: 35 },
     { id: "hat-butterfly", slot: "hat", icon: "🦋", name: "Butterfly Clip", price: 40 },
+    { id: "hat-crown", slot: "hat", icon: "👑", name: "Princess Crown", price: 45 },
     { id: "hat-wizard", slot: "hat", icon: "🎩", name: "Magic Top Hat", price: 55 },
+    { id: "hat-star", slot: "hat", icon: "🌠", name: "Galaxy Tiara", price: 95 },
+    { id: "hat-fire", slot: "hat", icon: "🔥", name: "Master Flame", price: 130 },
 
     // Magic Gear / Sidekick Item
     { id: "gear-none", slot: "gear", icon: "🚫", name: "No Gear", price: 0, free: true },
@@ -476,46 +806,57 @@ window.MagicLevels = (() => {
     { id: "gear-shades", slot: "gear", icon: "🕶️", name: "Star Shades", price: 40 },
     { id: "gear-rainbow", slot: "gear", icon: "🌈", name: "Mini Rainbow", price: 50 },
     { id: "gear-diamond", slot: "gear", icon: "💎", name: "Crystal Gem", price: 65 },
+    { id: "gear-bolt", slot: "gear", icon: "⚡", name: "Turbo Bolt", price: 85 },
+    { id: "gear-orb", slot: "gear", icon: "🔮", name: "Wizard Orb", price: 100 },
+    { id: "gear-trophy", slot: "gear", icon: "🏆", name: "Grand Trophy", price: 140 },
 
     // Sparkle Aura
     { id: "aura-none", slot: "aura", icon: "🚫", name: "Soft Glow", price: 0, free: true },
     { id: "aura-pink", slot: "aura", icon: "💗", name: "Cotton Candy", price: 25 },
     { id: "aura-gold", slot: "aura", icon: "✨", name: "Starlight Gold", price: 40 },
     { id: "aura-rainbow", slot: "aura", icon: "🌈", name: "Rainbow Halo", price: 60 },
-    { id: "aura-galaxy", slot: "aura", icon: "🌌", name: "Galaxy Sparkle", price: 75 },
+    { id: "aura-galaxy", slot: "aura", icon: "🌌", name: "Galaxy Sparkle", price: 80 },
+    { id: "aura-phoenix", slot: "aura", icon: "🔥", name: "Phoenix Aura", price: 110 },
+    { id: "aura-prism", slot: "aura", icon: "💎", name: "Diamond Prism", price: 150 },
 
-    // Extra Unlockable Buddies!
-    { id: "pet-dragon", slot: "pet", icon: "🐲", name: "Ember Dragon", price: 50 },
+    // Unlockable Buddies
     { id: "pet-fox", slot: "pet", icon: "🦊", name: "Ruby Fox", price: 45 },
+    { id: "pet-dragon", slot: "pet", icon: "🐲", name: "Ember Dragon", price: 50 },
     { id: "pet-dolphin", slot: "pet", icon: "🐬", name: "Splash Dolphin", price: 55 },
     { id: "pet-owl", slot: "pet", icon: "🦉", name: "Starry Owl", price: 60 },
+    { id: "pet-mermaid", slot: "pet", icon: "🧜‍♀️", name: "Pearl Mermaid", price: 95 },
+    { id: "pet-fairy", slot: "pet", icon: "🧚", name: "Starlight Fairy", price: 115 },
+    { id: "pet-phoenix", slot: "pet", icon: "🐦‍🔥", name: "Solar Phoenix", price: 150 },
   ];
 
-  // Rotating Mini-Quests for fresh goals every session!
   const QUEST_POOL = [
     { id: "q-words-10", icon: "📝", title: "Type 10 words", target: 10, metric: "wordsTyped", reward: 25 },
-    { id: "q-streak-12", icon: "🔥", title: "Reach a 12-letter streak", target: 12, metric: "bestStreakSession", reward: 25 },
-    { id: "q-balloons-8", icon: "🎈", title: "Pop 8 balloons", target: 8, metric: "balloonsPopped", reward: 25 },
+    { id: "q-streak-15", icon: "🔥", title: "Reach a 15-letter streak", target: 15, metric: "bestStreakSession", reward: 30 },
+    { id: "q-balloons-10", icon: "🎈", title: "Pop 10 balloons", target: 10, metric: "balloonsPopped", reward: 25 },
     { id: "q-race-1", icon: "🏁", title: "Win 1 Unicorn Dash race", target: 1, metric: "racesWon", reward: 35 },
-    { id: "q-challenge-1", icon: "🧠", title: "Finish 1 level in Challenge Mode", target: 1, metric: "challengeLevels", reward: 40 },
-    { id: "q-boss-1", icon: "🐉", title: "Beat 1 Boss Level", target: 1, metric: "bossesBeaten", reward: 40 },
+    { id: "q-challenge-1", icon: "🧠", title: "Finish 1 Challenge or Master level", target: 1, metric: "challengeLevels", reward: 40 },
+    { id: "q-master-1", icon: "🔥", title: "Beat 1 level in Master 3x Mode", target: 1, metric: "masterLevels", reward: 55 },
+    { id: "q-boss-1", icon: "🐉", title: "Beat 1 Boss Level", target: 1, metric: "bossesBeaten", reward: 45 },
     { id: "q-gold-2", icon: "⭐", title: "Pop 2 Golden Balloons", target: 2, metric: "goldBalloons", reward: 30 },
-    { id: "q-words-20", icon: "🌈", title: "Type 20 words", target: 20, metric: "wordsTyped", reward: 35 },
-    { id: "q-streak-20", icon: "⚡", title: "Reach a 20-letter streak", target: 20, metric: "bestStreakSession", reward: 35 },
-    { id: "q-race-2", icon: "🏆", title: "Win 2 Unicorn Dash races", target: 2, metric: "racesWon", reward: 45 },
+    { id: "q-wave-3", icon: "🌊", title: "Reach Wave 3 in Balloons", target: 3, metric: "bestBalloonWave", reward: 40 },
+    { id: "q-words-25", icon: "🌈", title: "Type 25 words", target: 25, metric: "wordsTyped", reward: 40 },
+    { id: "q-streak-25", icon: "⚡", title: "Reach a 25-letter streak", target: 25, metric: "bestStreakSession", reward: 45 },
+    { id: "q-race-2", icon: "🏆", title: "Win 2 Unicorn Dash races", target: 2, metric: "racesWon", reward: 50 },
   ];
 
-  // Buddy Rank Titles based on Total XP / Stars + Activity
   const RANKS = [
     { minXp: 0, title: "Tiny Sparkle", icon: "🌱" },
     { minXp: 60, title: "Letter Fairy", icon: "🧚" },
     { minXp: 160, title: "Rainbow Typer", icon: "🌈" },
     { minXp: 300, title: "Starlight Racer", icon: "🌠" },
     { minXp: 500, title: "Keyboard Princess", icon: "👑" },
-    { minXp: 800, title: "Grand Unicorn Queen", icon: "🦄" },
+    { minXp: 800, title: "Unicorn Queen", icon: "🦄" },
+    { minXp: 1200, title: "Galaxy Typist", icon: "🌌" },
+    { minXp: 1700, title: "Lightning Fingers", icon: "⚡" },
+    { minXp: 2400, title: "Empress of Magic Keys", icon: "💎" },
   ];
 
-  // Collectible stickers (16 achievements + chest surprises!)
+  // 20 Collectible Stickers!
   const STICKERS = [
     { id: "s1", icon: "🦋", name: "Flutter Friend", reqText: "Finish Level 1", check: (p) => (p.stars["w1-1"] || 0) > 0 },
     { id: "s2", icon: "🌼", name: "Sunny Daisy", reqText: "Finish Level 2", check: (p) => (p.stars["w1-2"] || 0) > 0 },
@@ -531,11 +872,14 @@ window.MagicLevels = (() => {
     { id: "s12", icon: "🌈", name: "Rainbow Painter", reqText: "Beat World 3 Boss", check: (p) => (p.stars["w3-boss"] || 0) > 0 },
     { id: "s13", icon: "🎈", name: "Balloon Popper", reqText: "Pop 10 Balloons", check: (p) => (p.bestBalloons || 0) >= 10 },
     { id: "s14", icon: "🏁", name: "Rainbow Racer", reqText: "Win a Unicorn Dash", check: (p) => (p.totalRaceWins || 0) >= 1 },
-    { id: "s15", icon: "🧠", name: "Memory Genius", reqText: "Beat a Challenge Mode level", check: (p) => (p.totalChallengeWins || 0) >= 1 },
-    { id: "s16", icon: "👑", name: "Unicorn Queen", reqText: "Beat Final Boss", check: (p) => (p.stars["w4-boss"] || 0) > 0 },
+    { id: "s15", icon: "🧠", name: "Memory Genius", reqText: "Beat a Challenge level", check: (p) => (p.totalChallengeWins || 0) >= 1 },
+    { id: "s16", icon: "👑", name: "Crown Party Star", reqText: "Beat World 4 Boss", check: (p) => (p.stars["w4-boss"] || 0) > 0 },
+    { id: "s17", icon: "❄️", name: "Shift Knight", reqText: "Beat World 5 Boss", check: (p) => (p.stars["w5-boss"] || 0) > 0 },
+    { id: "s18", icon: "🔮", name: "Spellbook Sage", reqText: "Beat World 6 Boss", check: (p) => (p.stars["w6-boss"] || 0) > 0 },
+    { id: "s19", icon: "🔥", name: "Master Mode Hero", reqText: "Beat a Master 3x level", check: (p) => (p.totalMasterWins || 0) >= 1 },
+    { id: "s20", icon: "🚀", name: "Galactic Queen", reqText: "Beat World 7 Final Boss", check: (p) => (p.stars["w7-boss"] || 0) > 0 },
   ];
 
-  // Build fresh non-repetitive items every time a level starts
   function buildLevelItems(level) {
     if (level.fixed) return level.pool.slice();
     const intro = Array.isArray(level.intro) ? level.intro.slice() : [];
@@ -547,7 +891,7 @@ window.MagicLevels = (() => {
     const list = [];
     WORLDS.forEach((world) => {
       world.levels.forEach((lvl) => {
-        list.push({ ...lvl, worldName: world.name, worldId: world.id });
+        list.push({ ...lvl, worldName: world.name, worldId: world.id, tier: world.tier });
       });
     });
     return list;
