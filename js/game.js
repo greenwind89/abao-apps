@@ -141,6 +141,7 @@
   // Chest Modal State
   let chestTaps = 0;
   let chestOpened = false;
+  let activeChestTier = "standard"; // "standard" | "royal"
 
   // Free Play Studio State
   let studioText = "";
@@ -247,6 +248,7 @@
     boutiqueRankLabel: document.getElementById("boutique-rank-label"),
     boutiqueGems: document.getElementById("boutique-gems"),
     btnBuyChest: document.getElementById("btn-buy-chest"),
+    btnBuyRoyalChest: document.getElementById("btn-buy-royal-chest"),
     btnFreeChest: document.getElementById("btn-free-chest"),
     boutiqueChestCount: document.getElementById("boutique-chest-count"),
     stickerTabCount: document.getElementById("sticker-tab-count"),
@@ -395,7 +397,8 @@
     const auraId = progress.equipped.aura || "aura-none";
 
     el.classList.remove(
-      "aura-pink", "aura-gold", "aura-rainbow", "aura-galaxy", "aura-phoenix", "aura-prism"
+      "aura-pink", "aura-gold", "aura-rainbow", "aura-galaxy", "aura-phoenix", "aura-prism",
+      "aura-frost", "aura-sakura", "aura-lightning", "aura-aurora", "aura-royal", "aura-cosmic"
     );
     if (auraId !== "aura-none") el.classList.add(auraId);
 
@@ -1657,7 +1660,12 @@
           : progress.equipped[item.slot] === item.id;
 
       const card = document.createElement("div");
-      card.className = `shop-card${isEquipped ? " equipped" : owned ? " owned" : ""}`;
+      const rarityClass = item.rarity ? ` rarity-${item.rarity}` : "";
+      card.className = `shop-card${rarityClass}${isEquipped ? " equipped" : owned ? " owned" : ""}`;
+
+      const rarityBadge = item.rarity
+        ? `<span class="rarity-pill ${item.rarity}">${item.rarity === "mythic" ? "💎 MYTHIC" : item.rarity === "legendary" ? "🌟 LEGENDARY" : "💜 EPIC"}</span>`
+        : "";
 
       let btnHtml = "";
       if (isEquipped) {
@@ -1670,6 +1678,7 @@
       }
 
       card.innerHTML = `
+        ${rarityBadge}
         <div class="shop-icon">${item.icon}</div>
         <div class="shop-name">${item.name}</div>
         ${btnHtml}
@@ -1723,10 +1732,20 @@
   }
 
   // ---------- INTERACTIVE MYSTERY TREASURE CHEST ----------
-  function openChestModal(useFreeChest) {
-    if (useFreeChest) {
+  function openChestModal(tier) {
+    // tier: "free" | "standard" | "royal"
+    if (tier === "free") {
       if ((progress.chests || 0) <= 0) return;
       progress.chests -= 1;
+      activeChestTier = "standard";
+    } else if (tier === "royal") {
+      if ((progress.gems || 0) < 220) {
+        MagicSound.playWrong();
+        MagicSound.speak("You need 220 gems for a Royal Vault Chest! Keep typing!");
+        return;
+      }
+      progress.gems -= 220;
+      activeChestTier = "royal";
     } else {
       if ((progress.gems || 0) < 35) {
         MagicSound.playWrong();
@@ -1734,17 +1753,21 @@
         return;
       }
       progress.gems -= 35;
+      activeChestTier = "standard";
     }
     saveProgress();
     syncSettingsUI();
 
     chestTaps = 0;
     chestOpened = false;
-    els.chestTapBtn.textContent = "🎁";
+    els.chestTapBtn.textContent = activeChestTier === "royal" ? "👑" : "🎁";
     els.chestTapBtn.classList.remove("hidden");
     els.chestTapsDots.textContent = "✨ ✨ ✨";
     els.chestTapsDots.classList.remove("hidden");
-    els.chestPrompt.textContent = "Tap the glowing treasure chest 3 times to crack it open!";
+    els.chestPrompt.textContent =
+      activeChestTier === "royal"
+        ? "Tap the Royal Vault Chest 3 times for an Epic, Legendary, or Mythic prize!"
+        : "Tap the glowing treasure chest 3 times to crack it open!";
     els.chestPrizeBox.classList.add("hidden");
     els.chestModal.classList.remove("hidden");
   }
@@ -1769,12 +1792,13 @@
     els.chestTapsDots.classList.add("hidden");
     els.chestPrompt.textContent = "WOOHOO! Look what was inside!";
 
-    const lockedShopItems = MagicLevels.SHOP_ITEMS.filter(
-      (i) => !i.free && !progress.ownedItems.includes(i.id)
-    );
+    const lockedPool =
+      activeChestTier === "royal"
+        ? MagicLevels.SHOP_ITEMS.filter((i) => !i.free && i.price > 150 && !progress.ownedItems.includes(i.id))
+        : MagicLevels.SHOP_ITEMS.filter((i) => !i.free && i.price <= 150 && !progress.ownedItems.includes(i.id));
 
-    if (lockedShopItems.length > 0 && Math.random() < 0.78) {
-      const prize = lockedShopItems[Math.floor(Math.random() * lockedShopItems.length)];
+    if (lockedPool.length > 0 && Math.random() < 0.8) {
+      const prize = lockedPool[Math.floor(Math.random() * lockedPool.length)];
       progress.ownedItems.push(prize.id);
       if (prize.slot === "pet") {
         progress.pet = prize.icon;
@@ -1787,7 +1811,10 @@
       els.chestPrizeDesc.textContent = "Your buddy is already wearing your brand new surprise!";
       MagicSound.speak(`Wow! You unlocked ${prize.name}!`);
     } else {
-      const jackpot = 45 + Math.floor(Math.random() * 25);
+      const jackpot =
+        activeChestTier === "royal"
+          ? 260 + Math.floor(Math.random() * 80)
+          : 45 + Math.floor(Math.random() * 25);
       addGems(jackpot);
       els.chestPrizeIcon.textContent = "💎";
       els.chestPrizeName.textContent = `+${jackpot} Magic Gems Jackpot!`;
@@ -1796,7 +1823,7 @@
     }
 
     MagicSound.playChestOpen();
-    launchConfetti(130);
+    launchConfetti(activeChestTier === "royal" ? 160 : 130);
     saveProgress();
     syncSettingsUI();
     if (currentView === "rewards") renderRewardsView();
@@ -2032,9 +2059,10 @@
       });
     });
 
-    els.btnOpenChest.addEventListener("click", () => openChestModal(true));
-    els.btnFreeChest.addEventListener("click", () => openChestModal(true));
-    els.btnBuyChest.addEventListener("click", () => openChestModal(false));
+    els.btnOpenChest.addEventListener("click", () => openChestModal("free"));
+    els.btnFreeChest.addEventListener("click", () => openChestModal("free"));
+    els.btnBuyChest.addEventListener("click", () => openChestModal("standard"));
+    els.btnBuyRoyalChest.addEventListener("click", () => openChestModal("royal"));
     els.chestTapBtn.addEventListener("click", tapTreasureChest);
     els.btnChestClose.addEventListener("click", () => els.chestModal.classList.add("hidden"));
   }

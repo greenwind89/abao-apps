@@ -785,7 +785,7 @@ window.MagicLevels = (() => {
     ],
   };
 
-  // Boutique Catalog (including Prestige high-gem items for hard-mode grinders!)
+  // Boutique Catalog — Starter → Epic → Legendary → Mythic Prestige Rewards!
   const SHOP_ITEMS = [
     // Hats & Crowns
     { id: "hat-none", slot: "hat", icon: "🚫", name: "No Hat", price: 0, free: true },
@@ -797,6 +797,13 @@ window.MagicLevels = (() => {
     { id: "hat-wizard", slot: "hat", icon: "🎩", name: "Magic Top Hat", price: 55 },
     { id: "hat-star", slot: "hat", icon: "🌠", name: "Galaxy Tiara", price: 95 },
     { id: "hat-fire", slot: "hat", icon: "🔥", name: "Master Flame", price: 130 },
+    { id: "hat-horn", slot: "hat", icon: "🦄", name: "Unicorn Crest", price: 180, rarity: "epic" },
+    { id: "hat-queen", slot: "hat", icon: "👸", name: "Queen Tiara", price: 260, rarity: "epic" },
+    { id: "hat-moon", slot: "hat", icon: "🌙", name: "Moonlight Halo", price: 350, rarity: "legendary" },
+    { id: "hat-sun", slot: "hat", icon: "☀️", name: "Solar Crown", price: 480, rarity: "legendary" },
+    { id: "hat-crystal", slot: "hat", icon: "🔮", name: "Crystal Diadem", price: 650, rarity: "legendary" },
+    { id: "hat-empress", slot: "hat", icon: "🌌", name: "Star Empress Crown", price: 900, rarity: "mythic" },
+    { id: "hat-diamond", slot: "hat", icon: "💎", name: "Diamond Royal Crown", price: 1200, rarity: "mythic" },
 
     // Magic Gear / Sidekick Item
     { id: "gear-none", slot: "gear", icon: "🚫", name: "No Gear", price: 0, free: true },
@@ -809,6 +816,13 @@ window.MagicLevels = (() => {
     { id: "gear-bolt", slot: "gear", icon: "⚡", name: "Turbo Bolt", price: 85 },
     { id: "gear-orb", slot: "gear", icon: "🔮", name: "Wizard Orb", price: 100 },
     { id: "gear-trophy", slot: "gear", icon: "🏆", name: "Grand Trophy", price: 140 },
+    { id: "gear-guitar", slot: "gear", icon: "🎸", name: "Star Guitar", price: 190, rarity: "epic" },
+    { id: "gear-wings", slot: "gear", icon: "🪽", name: "Angel Wings", price: 270, rarity: "epic" },
+    { id: "gear-comet", slot: "gear", icon: "☄️", name: "Comet Scepter", price: 380, rarity: "legendary" },
+    { id: "gear-castle", slot: "gear", icon: "🏰", name: "Pocket Castle", price: 520, rarity: "legendary" },
+    { id: "gear-shield", slot: "gear", icon: "🛡️", name: "Royal Shield", price: 700, rarity: "legendary" },
+    { id: "gear-star", slot: "gear", icon: "🌠", name: "Shooting Star", price: 950, rarity: "mythic" },
+    { id: "gear-nova", slot: "gear", icon: "🌟", name: "Supernova Scepter", price: 1300, rarity: "mythic" },
 
     // Sparkle Aura
     { id: "aura-none", slot: "aura", icon: "🚫", name: "Soft Glow", price: 0, free: true },
@@ -818,6 +832,12 @@ window.MagicLevels = (() => {
     { id: "aura-galaxy", slot: "aura", icon: "🌌", name: "Galaxy Sparkle", price: 80 },
     { id: "aura-phoenix", slot: "aura", icon: "🔥", name: "Phoenix Aura", price: 110 },
     { id: "aura-prism", slot: "aura", icon: "💎", name: "Diamond Prism", price: 150 },
+    { id: "aura-frost", slot: "aura", icon: "❄️", name: "Frost Crystal", price: 210, rarity: "epic" },
+    { id: "aura-sakura", slot: "aura", icon: "🌸", name: "Sakura Bloom", price: 300, rarity: "epic" },
+    { id: "aura-lightning", slot: "aura", icon: "⚡", name: "Thunder Spark", price: 450, rarity: "legendary" },
+    { id: "aura-aurora", slot: "aura", icon: "🌠", name: "Aurora Borealis", price: 680, rarity: "legendary" },
+    { id: "aura-royal", slot: "aura", icon: "👑", name: "Royal Gold Pulse", price: 1000, rarity: "mythic" },
+    { id: "aura-cosmic", slot: "aura", icon: "✨", name: "Cosmic Supernova", price: 1500, rarity: "mythic" },
 
     // Unlockable Buddies
     { id: "pet-fox", slot: "pet", icon: "🦊", name: "Ruby Fox", price: 45 },
@@ -827,6 +847,14 @@ window.MagicLevels = (() => {
     { id: "pet-mermaid", slot: "pet", icon: "🧜‍♀️", name: "Pearl Mermaid", price: 95 },
     { id: "pet-fairy", slot: "pet", icon: "🧚", name: "Starlight Fairy", price: 115 },
     { id: "pet-phoenix", slot: "pet", icon: "🐦‍🔥", name: "Solar Phoenix", price: 150 },
+    { id: "pet-swan", slot: "pet", icon: "🦢", name: "Royal Swan", price: 200, rarity: "epic" },
+    { id: "pet-peacock", slot: "pet", icon: "🦚", name: "Peacock Star", price: 280, rarity: "epic" },
+    { id: "pet-flamingo", slot: "pet", icon: "🦩", name: "Pink Flamingo", price: 380, rarity: "legendary" },
+    { id: "pet-whale", slot: "pet", icon: "🐳", name: "Crystal Whale", price: 520, rarity: "legendary" },
+    { id: "pet-dino", slot: "pet", icon: "🦖", name: "Galaxy Dino", price: 680, rarity: "legendary" },
+    { id: "pet-imperial", slot: "pet", icon: "🐉", name: "Imperial Dragon", price: 900, rarity: "mythic" },
+    { id: "pet-princess", slot: "pet", icon: "👸", name: "Starlight Princess", price: 1150, rarity: "mythic" },
+    { id: "pet-genie", slot: "pet", icon: "🧞‍♀️", name: "Cosmic Genie", price: 1400, rarity: "mythic" },
   ];
 
   const QUEST_POOL = [
@@ -854,9 +882,12 @@ window.MagicLevels = (() => {
     { minXp: 1200, title: "Galaxy Typist", icon: "🌌" },
     { minXp: 1700, title: "Lightning Fingers", icon: "⚡" },
     { minXp: 2400, title: "Empress of Magic Keys", icon: "💎" },
+    { minXp: 3400, title: "Celestial Legend", icon: "🌠" },
+    { minXp: 4600, title: "Mythic Keyboard Star", icon: "🏆" },
+    { minXp: 6000, title: "Eternal Starlight Empress", icon: "✨" },
   ];
 
-  // 20 Collectible Stickers!
+  // 24 Collectible Stickers!
   const STICKERS = [
     { id: "s1", icon: "🦋", name: "Flutter Friend", reqText: "Finish Level 1", check: (p) => (p.stars["w1-1"] || 0) > 0 },
     { id: "s2", icon: "🌼", name: "Sunny Daisy", reqText: "Finish Level 2", check: (p) => (p.stars["w1-2"] || 0) > 0 },
@@ -878,6 +909,10 @@ window.MagicLevels = (() => {
     { id: "s18", icon: "🔮", name: "Spellbook Sage", reqText: "Beat World 6 Boss", check: (p) => (p.stars["w6-boss"] || 0) > 0 },
     { id: "s19", icon: "🔥", name: "Master Mode Hero", reqText: "Beat a Master 3x level", check: (p) => (p.totalMasterWins || 0) >= 1 },
     { id: "s20", icon: "🚀", name: "Galactic Queen", reqText: "Beat World 7 Final Boss", check: (p) => (p.stars["w7-boss"] || 0) > 0 },
+    { id: "s21", icon: "🛍️", name: "Fashionista", reqText: "Own 8 Boutique items", check: (p) => (p.ownedItems || []).filter((id) => !id.endsWith("-none")).length >= 8 },
+    { id: "s22", icon: "💎", name: "Legendary Collector", reqText: "Own any Legendary or Mythic item", check: (p) => SHOP_ITEMS.some((i) => (i.rarity === "legendary" || i.rarity === "mythic") && (p.ownedItems || []).includes(i.id)) },
+    { id: "s23", icon: "🏆", name: "Dash Champion", reqText: "Win 5 Unicorn Dash races", check: (p) => (p.totalRaceWins || 0) >= 5 },
+    { id: "s24", icon: "✨", name: "Royal Wardrobe", reqText: "Own 15 Boutique items", check: (p) => (p.ownedItems || []).filter((id) => !id.endsWith("-none")).length >= 15 },
   ];
 
   function buildLevelItems(level) {

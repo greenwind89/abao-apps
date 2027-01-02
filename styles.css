@@ -333,6 +333,11 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
 
 .chest-btn:hover { transform: scale(1.04); }
 
+.royal-chest-btn {
+  background: linear-gradient(135deg, #8e6cff, #ff4fa3, #ffb830);
+  box-shadow: 0 6px 18px rgba(142, 108, 255, 0.38);
+}
+
 .back-btn {
   background: #fff;
   border: 2px solid #e2d4fb;
@@ -406,6 +411,43 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
 .dressed-pet.aura-prism {
   background: radial-gradient(circle at 30% 30%, #ffffff, #d9f3ff, #f7d9ff) !important;
   box-shadow: 0 0 0 4px #5ce1ff, 0 0 0 8px #ff85d8, 0 0 28px #a78bfa !important;
+}
+
+.dressed-pet.aura-frost {
+  background: radial-gradient(circle at 30% 30%, #ffffff, #d8f4ff, #a6e3ff) !important;
+  box-shadow: 0 0 0 5px rgba(100, 210, 255, 0.5), 0 0 26px rgba(72, 184, 255, 0.8) !important;
+}
+
+.dressed-pet.aura-sakura {
+  background: radial-gradient(circle at 30% 30%, #fff7fb, #ffd1e8, #ffb3d9) !important;
+  box-shadow: 0 0 0 5px rgba(255, 145, 200, 0.45), 0 0 26px rgba(255, 111, 181, 0.72) !important;
+}
+
+.dressed-pet.aura-lightning {
+  background: radial-gradient(circle at 30% 30%, #fffde0, #ffe666, #70c8ff) !important;
+  box-shadow: 0 0 0 4px #ffe047, 0 0 0 8px rgba(72, 184, 255, 0.55), 0 0 28px #ffd000 !important;
+}
+
+.dressed-pet.aura-aurora {
+  background: linear-gradient(135deg, #28e0b9, #6b7cff, #d96bff) !important;
+  box-shadow: 0 0 0 5px rgba(40, 224, 185, 0.45), 0 0 28px rgba(107, 124, 255, 0.85) !important;
+}
+
+.dressed-pet.aura-royal {
+  background: radial-gradient(circle at 30% 30%, #fffbe0, #ffd859, #ff9f2e) !important;
+  box-shadow: 0 0 0 4px #fff2a6, 0 0 0 8px #ffb830, 0 0 32px rgba(255, 184, 48, 0.95) !important;
+  animation: royalPulse 1.8s ease-in-out infinite !important;
+}
+
+.dressed-pet.aura-cosmic {
+  background: conic-gradient(from 0deg, #ff6fb5, #ffb830, #38c996, #48b8ff, #8e6cff, #ff6fb5) !important;
+  box-shadow: 0 0 0 4px #ffffff, 0 0 0 9px rgba(142, 108, 255, 0.55), 0 0 34px rgba(255, 111, 181, 0.9) !important;
+  animation: royalPulse 1.5s ease-in-out infinite !important;
+}
+
+@keyframes royalPulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 6px rgba(255, 184, 48, 0.55)); }
+  50% { filter: brightness(1.12) drop-shadow(0 0 14px rgba(255, 111, 181, 0.85)); }
 }
 
 /* HERO CARD (MAP) */
@@ -1844,6 +1886,46 @@ h1, h2, h3, .brand-text, .key-cap, .prompt-char {
 
 .shop-card.owned {
   border-color: #9be8c7;
+}
+
+.shop-card.rarity-epic {
+  border-color: #c29dff;
+  background: linear-gradient(180deg, #ffffff, #f8f2ff);
+}
+
+.shop-card.rarity-legendary {
+  border-color: #ffc547;
+  background: linear-gradient(180deg, #fffef6, #fff4d6);
+  box-shadow: 0 8px 22px rgba(255, 184, 48, 0.22);
+}
+
+.shop-card.rarity-mythic {
+  border-color: #ff6fb5;
+  background: linear-gradient(155deg, #fff4fb, #f2edff, #e8f8ff);
+  box-shadow: 0 10px 26px rgba(142, 108, 255, 0.28);
+}
+
+.rarity-pill {
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.72rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.rarity-pill.epic {
+  background: #ede0ff;
+  color: #6c3ce9;
+}
+
+.rarity-pill.legendary {
+  background: linear-gradient(135deg, #ffb830, #ff8533);
+  color: #fff;
+}
+
+.rarity-pill.mythic {
+  background: linear-gradient(135deg, #ff5eb8, #8e6cff, #38b6ff);
+  color: #fff;
 }
 
 .shop-icon { font-size: 2.8rem; }
